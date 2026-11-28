@@ -1,0 +1,679 @@
+ /* [تنسيق الصفحة بالكامل]: تحديد الخط الافتراضي ومنع التمرير الخارجي وتحديد النص أثناء السحب */
+ body {
+     font-family: 'Cairo', sans-serif;
+     transition: background-color 0.35s ease, color 0.35s ease;
+     overflow: hidden;
+     height: 100vh;
+     width: 100vw;
+     user-select: none;
+     -webkit-user-select: none;
+ }
+
+ /* ================= [شريط التمرير المخصص - Custom Scrollbar] ================= */
+ /* عرض وارتفاع شريط التمرير في القائمة الجانبية */
+ ::-webkit-scrollbar {
+     width: 7px;
+     height: 7px;
+ }
+
+ /* خلفية مجرى شريط التمرير في الوضع الليلي */
+ ::-webkit-scrollbar-track {
+     background: rgba(15, 23, 42, 0.35);
+     border-radius: 10px;
+ }
+
+ /* لون مقبض شريط التمرير المتدرج (يمكنك تغيير ألوانه من هنا) */
+ ::-webkit-scrollbar-thumb {
+     background: linear-gradient(180deg, #06b6d4, #6366f1);
+     border-radius: 10px;
+     border: 1px solid rgba(255, 255, 255, 0.15);
+ }
+
+ /* لون مقبض شريط التمرير عند مرور الماوس عليه */
+ ::-webkit-scrollbar-thumb:hover {
+     background: linear-gradient(180deg, #22d3ee, #818cf8);
+ }
+
+ /* خلفية مجرى شريط التمرير في الوضع النهاري */
+ body.theme-light ::-webkit-scrollbar-track {
+     background: rgba(203, 213, 225, 0.5);
+ }
+
+ /* ================= [ألوان الثيم الليلي والنهاري - Dark & Light Themes] ================= */
+ /* خلفية ولون النص في الوضع الليلي */
+ body.theme-dark {
+     background-color: #0b1120;
+     color: #f8fafc;
+ }
+
+ /* خلفية ولون النص في الوضع النهاري */
+ body.theme-light {
+     background-color: #f1f5f9;
+     color: #0f172a;
+ }
+
+ /* تدرج خلفية مسرح العمل في الوضع الليلي */
+ body.theme-dark .studio-grid {
+     background: linear-gradient(180deg, #1e1b4b 0%, #312e81 55%, #1e1b4b 100%);
+ }
+
+ /* تدرج خلفية مسرح العمل في الوضع النهاري */
+ body.theme-light .studio-grid {
+     background: linear-gradient(180deg, #e3f0fe 10%, #8bcdf9 55%, #fef3c7 100%);
+ }
+
+ /* إخفاء عناصر النهار وإظهار عناصر الليل في الثيم الليلي */
+ body.theme-dark .day-only {
+     opacity: 0;
+     pointer-events: none;
+ }
+
+ body.theme-dark .night-only {
+     opacity: 1;
+ }
+
+ /* إظهار عناصر النهار وإخفاء عناصر الليل في الثيم النهاري */
+ body.theme-light .day-only {
+     opacity: 1;
+ }
+
+ body.theme-light .night-only {
+     opacity: 0;
+     pointer-events: none;
+ }
+
+ /* ================= [مسرح الجهاز ثلاثي الأبعاد - 3D Device Stage] ================= */
+ /* عمق المنظور ثلاثي الأبعاد للمسرح */
+ .laptop-stage {
+     perspective: 1800px;
+     z-index: 20;
+ }
+
+ /* حاوية تجميع جسم الجهاز والمفصلة مع حركة انتقال ناعمة */
+ .laptop-assembly {
+     position: relative;
+     transform-style: preserve-3d;
+     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+     will-change: transform;
+     transform-origin: center center;
+ }
+
+ /* إيقاف حركة الانتقال أثناء سحب الجهاز بالماوس لتجنب أي تأخير */
+ .laptop-assembly.is-moving-scene {
+     transition: none !important;
+ }
+
+ /* جسم الجهاز المعدني الواقعي (الظلال، الحدود، واللمعان الداخلي) */
+ .device-body {
+     position: relative;
+     z-index: 10;
+     transition: width 0.3s ease, height 0.3s ease, background 0.35s ease, border-radius 0.3s ease, box-shadow 0.35s ease;
+     box-shadow:
+         0 28px 50px -10px rgba(0, 0, 0, 0.78),
+         0 6px 14px rgba(0, 0, 0, 0.45),
+         inset 0 1.5px 2px rgba(255, 255, 255, 0.65),
+         inset 0 -2px 5px rgba(0, 0, 0, 0.55);
+     border: 1.5px solid rgba(255, 255, 255, 0.25);
+ }
+
+ /* إزالة الظلال الخارجية مؤقتاً أثناء تصدير الصورة */
+ .device-body.is-exporting {
+     box-shadow: none !important;
+     border: none !important;
+     outline: none !important;
+ }
+
+ /* ملمس المعدن المصقول (الألومنيوم) فوق سطح الجهاز */
+ .metal-grain {
+     background-image:
+         radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0),
+         repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.015) 0px, rgba(255, 255, 255, 0.015) 1px, transparent 1px, transparent 3px);
+     background-size: 4px 4px, 6px 6px;
+ }
+
+ /* مفصلة اللابتوب السفلية (تختفي تلقائياً عند اختيار آيباد أو موبايل) */
+ .laptop-hinge {
+     position: relative;
+     width: 78%;
+     height: 9px;
+     margin: -1px auto 0;
+     background: linear-gradient(180deg, #090d16 0%, #334155 45%, #020617 100%);
+     border-radius: 0 0 4px 4px;
+     box-shadow: 0 6px 12px rgba(0, 0, 0, 0.75);
+     z-index: 8;
+     transition: opacity 0.25s ease;
+ }
+
+ /* ================= [ألوان خامات الأجهزة - Device Finishes] ================= */
+ /* يمكنك تعديل درجات ألوان الأجهزة من هنا */
+ /* 1. رمادي فلكي */
+ .finish-space-gray {
+     background: linear-gradient(135deg, #525b68 0%, #374151 45%, #1f2937 100%);
+     border-color: rgba(156, 163, 175, 0.45);
+ }
+
+ /* 2. فضي معدني */
+ .finish-silver {
+     background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 50%, #94a3b8 100%);
+     border-color: rgba(255, 255, 255, 0.85);
+ }
+
+ /* 3. أزرق ليلي */
+ .finish-midnight {
+     background: linear-gradient(135deg, #1e293b 0%, #0f172a 55%, #020617 100%);
+     border-color: rgba(71, 85, 105, 0.5);
+ }
+
+ /* 4. أسود مطفي */
+ .finish-space-black {
+     background: linear-gradient(135deg, #27272a 0%, #18181b 52%, #09090b 100%);
+     border-color: rgba(82, 82, 91, 0.55);
+ }
+
+ /* 5. ذهبي نجمي */
+ .finish-starlight {
+     background: linear-gradient(135deg, #fef3c7 0%, #e7d8c1 50%, #cbb89d 100%);
+     border-color: rgba(254, 243, 199, 0.85);
+ }
+
+ /* 6. روز جولد */
+ .finish-rose-gold {
+     background: linear-gradient(135deg, #fecdd3 0%, #e5989b 50%, #b56576 100%);
+     border-color: rgba(255, 228, 230, 0.75);
+ }
+
+ /* 7. أزرق سماوي */
+ .finish-sky-blue {
+     background: linear-gradient(135deg, #bae6fd 0%, #38bdf8 50%, #0369a1 100%);
+     border-color: rgba(186, 230, 253, 0.958);
+ }
+
+ /* 8. أخضر نعناعي */
+ .finish-sage-green {
+     background: linear-gradient(135deg, #5eed90 0%, #4ade80 48%, #15803d 100%);
+     border-color: rgba(187, 247, 208, 0.65);
+ }
+
+ /* 9. بنفسجي ملكي */
+ .finish-deep-purple {
+     background: linear-gradient(135deg, #bdb1f1 0%, #7c3aed 50%, #3b0764 100%);
+     border-color: rgba(221, 214, 254, 0.6);
+ }
+
+ /* 10. برتقالي مرجاني */
+ .finish-coral {
+     background: linear-gradient(135deg, #f78400 0%, #f97316 50%, #9a3412 100%);
+     border-color: rgba(254, 215, 170, 0.65);
+ }
+
+ /* ================= [تنسيقات الاستيكرز وحالات التحديد - Stickers Styling] ================= */
+ /* الشكل الأساسي لكل استيكر فوق الجهاز مع ظل خفيف ليبدو كفينيل حقيقي */
+ .sticker-item {
+     position: absolute;
+     top: 0;
+     left: 0;
+     cursor: grab;
+     touch-action: none;
+     will-change: transform;
+     transform-origin: center center;
+     backface-visibility: hidden;
+     -webkit-backface-visibility: hidden;
+     filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+ }
+
+ /* شكل الاستيكر أثناء سحبه أو تدويره بالماوس */
+ .sticker-item.is-dragging,
+ .sticker-item.is-rotating {
+     cursor: grabbing;
+     z-index: 9999 !important;
+     filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.5));
+     transition: none !important;
+ }
+
+ /* إطار أزرق متقطع حول الاستيكر المحدد */
+ .sticker-selected {
+     outline: 2px dashed #38bdf8;
+     outline-offset: 2px;
+     border-radius: 6px;
+ }
+
+ /* إطار بنفسجي متوهج حول الاستيكرز المحددة كمجموعة */
+ .sticker-multi-selected {
+     outline: 2.5px solid #a855f7 !important;
+     outline-offset: 2px;
+     border-radius: 8px;
+     box-shadow: 0 0 14px rgba(168, 85, 247, 0.55);
+ }
+
+ /* إطار أخضر للاستيكر الأول عند تفعيل وضع تبديل الأماكن */
+ .sticker-swap-source {
+     outline: 3px solid #10b981 !important;
+     outline-offset: 3px;
+     border-radius: 8px;
+     box-shadow: 0 0 18px rgba(16, 185, 129, 0.65);
+ }
+
+ /* إطار أصفر متقطع عند الوقوف بالماوس على الاستيكر الثاني المراد التبديل معه */
+ .sticker-swap-target:hover {
+     outline: 2.5px dashed #fbbf24 !important;
+     outline-offset: 3px;
+     cursor: pointer !important;
+ }
+
+ /* مربع التحديد المتعدد بالماوس (Marquee Selection Box) */
+ #marqueeSelectionBox {
+     position: absolute;
+     border: 1.5px dashed #c084fc;
+     background: rgba(168, 85, 247, 0.16);
+     pointer-events: none;
+     z-index: 900;
+     border-radius: 4px;
+ }
+
+ /* ================= [وضع تعديل وتحريك عناصر الغرفة - Scene Edit Mode] ================= */
+ /* تعطيل لمس الاستيكرز مؤقتاً أثناء تعديل عناصر الغرفة */
+ body.scene-edit-mode .sticker-item {
+     pointer-events: none !important;
+ }
+
+ /* تفعيل التفاعل مع عناصر الـ SVG في الخلفية */
+ body.scene-edit-mode #studioSceneSvg {
+     pointer-events: auto !important;
+     z-index: 15 !important;
+ }
+
+ /* منع سحب الحائط أو سطح المكتب نفسه */
+ body.scene-edit-mode #studioSceneSvg>rect,
+ body.scene-edit-mode #studioSceneSvg>path {
+     pointer-events: none !important;
+ }
+
+ /* إظهار حدود صفراء متقطعة حول العناصر القابلة للتحريك (الشباك، السبورة، المروحة، إلخ) */
+ body.scene-edit-mode .scene-draggable {
+     pointer-events: auto !important;
+     cursor: move !important;
+     outline: 2px dashed rgba(251, 191, 36, 0.9);
+     outline-offset: 6px;
+     border-radius: 14px;
+     transition: outline-color 0.2s;
+ }
+
+ body.scene-edit-mode .scene-draggable:hover,
+ body.scene-edit-mode .scene-draggable.scene-selected {
+     outline: 2.5px solid #38bdf8;
+ }
+
+ /* إظهار حدود زرقاء حول الجهاز الأساسي لإمكانية تحريكه وتكبيره */
+ body.scene-edit-mode #laptopAssembly {
+     cursor: move !important;
+     outline: 2.5px dashed #38bdf8;
+     outline-offset: 12px;
+     border-radius: 24px;
+     z-index: 25;
+     pointer-events: auto !important;
+ }
+
+ body.scene-edit-mode .laptop-stage {
+     pointer-events: none;
+ }
+
+ /* ================= [تصميم الرف الخشبي العلوي - Wooden Shelf] ================= */
+ .wooden-sticker-shelf {
+     background:
+         repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 2px, transparent 2px, transparent 14px),
+         linear-gradient(180deg, #b45309 0%, #92400e 45%, #78350f 85%, #451a03 100%);
+     border-top: 1.5px solid #f59e0b;
+     border-bottom: 5px solid #290e02;
+     border-radius: 10px 10px 6px 6px;
+     box-shadow:
+         0 10px 18px -4px rgba(0, 0, 0, 0.55),
+         inset 0 1px 1px rgba(254, 243, 199, 0.45);
+     position: relative;
+ }
+
+ /* حوامل الرف الخشبي المعدنية السفلية */
+ .wooden-sticker-shelf::before,
+ .wooden-sticker-shelf::after {
+     content: '';
+     position: absolute;
+     bottom: -11px;
+     width: 10px;
+     height: 7px;
+     background: linear-gradient(180deg, #334155, #0f172a);
+     border-radius: 0 0 4px 4px;
+     box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+ }
+
+ .wooden-sticker-shelf::before {
+     right: 22px;
+ }
+
+ .wooden-sticker-shelf::after {
+     left: 22px;
+ }
+
+ /* ================= [حركات الأنيميشن في المشهد - Keyframe Animations] ================= */
+ /* حركة السحب في الشباك */
+ @keyframes cloudDrift {
+     0% {
+         transform: translateX(-25px);
+     }
+
+     50% {
+         transform: translateX(35px);
+     }
+
+     100% {
+         transform: translateX(-25px);
+     }
+ }
+
+ @keyframes cloudDriftSlow {
+     0% {
+         transform: translateX(20px);
+     }
+
+     50% {
+         transform: translateX(-30px);
+     }
+
+     100% {
+         transform: translateX(20px);
+     }
+ }
+
+ /* وميض النجوم ليلاً */
+ @keyframes starTwinkle {
+
+     0%,
+     100% {
+         opacity: 0.3;
+         transform: scale(0.9);
+     }
+
+     50% {
+         opacity: 1;
+         transform: scale(1.2);
+     }
+ }
+
+ /* تصاعد بخار القهوة الساخنة من المج */
+ @keyframes steamRise {
+     0% {
+         transform: translateY(4px) scaleX(1);
+         opacity: 0;
+     }
+
+     30% {
+         opacity: 0.75;
+     }
+
+     70% {
+         transform: translateY(-16px) scaleX(1.15);
+         opacity: 0.45;
+     }
+
+     100% {
+         transform: translateY(-30px) scaleX(0.9);
+         opacity: 0;
+     }
+ }
+
+ /* دوران ريش المروحة */
+ @keyframes fanSpin {
+     from {
+         transform: rotate(0deg);
+     }
+
+     to {
+         transform: rotate(360deg);
+     }
+ }
+
+ /* ربط حركات الأنيميشن بالكلاسات */
+ .anim-cloud-1 {
+     animation: cloudDrift 16s ease-in-out infinite;
+ }
+
+ .anim-cloud-2 {
+     animation: cloudDriftSlow 22s ease-in-out infinite;
+ }
+
+ .anim-star {
+     animation: starTwinkle 3s ease-in-out infinite;
+     transform-box: fill-box;
+     transform-origin: center;
+ }
+
+ .anim-steam-1 {
+     animation: steamRise 3.2s ease-in-out infinite;
+ }
+
+ .anim-steam-2 {
+     animation: steamRise 3.2s ease-in-out 1.1s infinite;
+ }
+
+ .anim-steam-3 {
+     animation: steamRise 3.2s ease-in-out 2.2s infinite;
+ }
+
+ .anim-fan-blades {
+     animation: fanSpin 0.45s linear infinite;
+     transform-box: fill-box;
+     transform-origin: center;
+ }
+
+ /* ================= [تصميم كاميرات iPad Pro والموبايل - Camera Modules] ================= */
+ /* وحدة كاميرات الآيباد المربعة */
+ .ipad-camera-module {
+     width: 48px;
+     height: 48px;
+     border-radius: 13px;
+     background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.45));
+     border: 1.5px solid rgba(255, 255, 255, 0.35);
+     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.132), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+     backdrop-filter: blur(4px);
+     -webkit-backdrop-filter: blur(4px);
+     padding: 4px;
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     grid-template-rows: 1fr 1fr;
+     place-items: center;
+ }
+
+ /* وحدة كاميرات الموبايل الأساسية */
+ .mobile-camera-module {
+     border-radius: 14px;
+     background: linear-gradient(145deg, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.35));
+     border: 1.5px solid rgba(255, 255, 255, 0.35);
+     box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.4);
+     backdrop-filter: blur(4px);
+     -webkit-backdrop-filter: blur(4px);
+     padding: 4px;
+     place-items: center;
+ }
+
+ /* تخطيط كاميرا الآيفون المربعة */
+ .mobile-camera-module.cam-iphone {
+     display: grid;
+     grid-template-columns: 1fr 1fr;
+     grid-template-rows: 1fr 1fr;
+     gap: 2px;
+     border-radius: 14px;
+ }
+
+ /* تخطيط كاميرا الأندرويد الطولية */
+ .mobile-camera-module.cam-android {
+     display: flex;
+     flex-direction: column;
+     justify-content: space-evenly;
+     align-items: center;
+     gap: 3px;
+     border-radius: 999px;
+     padding: 4px 2px;
+ }
+
+ /* شكل عدسة الكاميرا الواحدة */
+ .ipad-lens {
+     width: 36%;
+     height: 36%;
+     min-width: 12px;
+     min-height: 12px;
+     border-radius: 50%;
+     background: radial-gradient(circle at 35% 35%, #334155 0%, #090d16 65%, #000000 100%);
+     border: 1.5px solid #94a3b8;
+     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), inset 0 0 3px #38bdf8;
+     display: flex;
+     align-items: center;
+     justify-content: center;
+ }
+
+ /* انعكاس الضوء الأزرق داخل العدسة */
+ .ipad-lens::after {
+     content: '';
+     width: 40%;
+     height: 40%;
+     border-radius: 50%;
+     background: radial-gradient(circle, #38bdf8 10%, #1e1b4b 70%);
+ }
+
+ /* فلاش الكاميرا */
+ .ipad-flash {
+     width: 24%;
+     height: 24%;
+     min-width: 7px;
+     min-height: 7px;
+     border-radius: 50%;
+     background: radial-gradient(circle, #fef9c3 30%, #f59e0b 100%);
+     border: 1px solid rgba(255, 255, 255, 0.6);
+ }
+
+ /* حساس LiDAR */
+ .ipad-lidar {
+     width: 26%;
+     height: 26%;
+     min-width: 8px;
+     min-height: 8px;
+     border-radius: 50%;
+     background: #0f172a;
+     border: 1px solid #475569;
+ }
+
+ /* ================= [شريط الأدوات العائم فوق الاستيكر - Floating Gizmo] ================= */
+ .floating-gizmo {
+     position: absolute;
+     top: 0;
+     left: 0;
+     pointer-events: none;
+     z-index: 99999;
+     will-change: transform;
+     transform-origin: center center;
+ }
+
+ .gizmo-bar {
+     pointer-events: auto;
+     transform: translate(-50%, calc(-100% - 16px)) scale(1);
+     background-color: rgba(255, 255, 255, 0.96);
+     backdrop-filter: blur(10px);
+     -webkit-backdrop-filter: blur(10px);
+     border: 1.5px solid rgba(14, 165, 233, 0.65);
+     box-shadow: 0 12px 28px -5px rgba(0, 0, 0, 0.35), 0 4px 10px -2px rgba(0, 0, 0, 0.15);
+ }
+
+ .gizmo-connector {
+     position: absolute;
+     top: -16px;
+     left: 50%;
+     width: 2px;
+     height: 16px;
+     background: rgba(14, 165, 233, 0.8);
+     transform: translateX(-50%);
+     pointer-events: none;
+ }
+
+ .rotate-handle {
+     pointer-events: auto;
+     cursor: grab;
+ }
+
+ .rotate-handle:active {
+     cursor: grabbing;
+ }
+
+ /* ================= [أزرار الأسهم المثلثة يمين ويسار الجهاز - Switch Arrows] ================= */
+ .tri-switch-btn {
+     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+ }
+
+ .tri-switch-btn:hover {
+     transform: scale(1.07);
+     filter: brightness(1.1);
+ }
+
+ .tri-switch-btn:active {
+     transform: scale(0.95);
+ }
+
+ /* ================= [تصميم سبورة النصائح التفاعلية - Chalkboard Modal] ================= */
+ .chalkboard-panel {
+     background:
+         radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.06) 0%, transparent 55%),
+         linear-gradient(145deg, #064e3b 0%, #022c22 100%);
+     border: 6px solid #78350f;
+     box-shadow:
+         0 24px 48px rgba(0, 0, 0, 0.72),
+         inset 0 0 24px rgba(0, 0, 0, 0.55),
+         0 0 0 2px #b45309;
+ }
+
+ /* ================= [أزرار الكيبورد التوضيحية - Keyboard Keycaps] ================= */
+ .kbd-keycap {
+     display: inline-flex;
+     align-items: center;
+     gap: 2px;
+     padding: 1px 6px;
+     border-radius: 6px;
+     background: #1e293b;
+     border: 1px solid #475569;
+     border-bottom-width: 2px;
+     font-family: monospace;
+     font-size: 10px;
+     font-weight: 800;
+     color: #e2e8f0;
+ }
+
+ .kbd-keycap-accent {
+     color: #38bdf8;
+     border-color: rgba(56, 189, 248, 0.5);
+ }
+
+ .kbd-keycap-warn {
+     color: #fde047;
+     border-color: rgba(253, 224, 71, 0.5);
+ }
+
+ /* ================= [حالة تصغير القائمة الجانبية - Mini Sidebar] ================= */
+ #controlSidebar.sidebar-mini {
+     width: 68px !important;
+     padding: 12px 8px !important;
+     overflow: hidden !important;
+ }
+
+ #controlSidebar.sidebar-mini .sidebar-full-content {
+     display: none !important;
+ }
+
+ #controlSidebar.sidebar-mini .sidebar-mini-rail {
+     display: flex !important;
+ }
+
+ /* إخفاء شريط التمرير داخل الرف الخشبي */
+ .no-scrollbar::-webkit-scrollbar {
+     display: none;
+ }
+
+ .no-scrollbar {
+     -ms-overflow-style: none;
+     scrollbar-width: none;
+ }
