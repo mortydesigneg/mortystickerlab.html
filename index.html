@@ -21,7 +21,10 @@
     <!-- [الخط]: تحميل خط Cairo العربي العصري من Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
+    <!-- ملف التنسيقات الخارجي -->
     <link rel="stylesheet" href="style.css">
+    <!-- ملف معادلات التوزيع الهندسي الخارجي -->
+    <script src="geometric_patterns.js"></script>
 
     <!-- =========================================================================
          🎨 [قسم التنسيقات والألوان والأنيميشن - CSS Styles]
@@ -928,7 +931,7 @@
             </div>
 
             <!-- الشريط السفلي: تعليمات المعايرة بالمسطرة + عرض مقاس الجهاز الحالي -->
-            <div
+            <div id="bottomRulerBar"
                 class="w-full flex flex-wrap items-center justify-between gap-2 z-30 pointer-events-none px-1 shrink-0">
                 <div
                     class="text-[10px] sm:text-[11px] font-semibold px-3 py-1 rounded-full bg-slate-950/75 text-slate-200 border border-white/15 backdrop-blur-sm shadow flex flex-wrap items-center gap-1">
@@ -1120,16 +1123,12 @@
             sheetsDataJsSrc: 'sheetsdata.js',
 
             // 7. كود SVG للوجو الخاص بك في منتصف الجهاز (اتركه فارغاً '' لعرض الدائرة الافتراضية)
-            customBrandLogoSvg: ''
-            ,
+            customBrandLogoSvg: '',
 
-            // 8. اسم ملف JSON الخارجي الخاص بأنماط التوزيع الهندسي (اختياري)
-            geometricPatternsJsonSrc: 'geometric_patterns.json',
-
-            // 9. اسم المجلد الجانبي الذي يحتوي على صور الشيتات (مثال: 'sheets')
+            // 8. اسم المجلد الجانبي الذي يحتوي على صور الشيتات (مثال: 'sheets')
             sheetsFolderPath: 'sheets',
 
-            // 10. تفعيل الفحص التلقائي للمجلد على السيرفر المحلي
+            // 9. تفعيل الفحص التلقائي للمجلد على السيرفر المحلي
             autoScanFolderDirectory: true
         };
 
@@ -1138,31 +1137,25 @@
 
         // =========================================================================
         // 🖼️ [دوال ذكية للتعرف على الصور ومساراتها وعرضها بشكل سليم]
-        // (تم إصلاح مشكلة قراءة المسارات النسبية مثل sheets/Untitled-1copy.png هنا)
         // =========================================================================
 
         /**
          * دالة تفحص ما إذا كانت القيمة الموجودة في حقل (svg) هي رابط/مسار صورة أم كود SVG نصي مباشر.
-         * - إذا بدأت القيمة بـ '<' (مثل <svg ...>) فهي كود SVG مباشر.
-         * - أي شيء آخر (مثل sheets/pic.png أو data:image/... أو https://...) يُعامل كصورة <img>.
          */
         function isImageSourcePath(src) {
             if (!src || typeof src !== 'string') return false;
             const trimmed = src.trim();
             if (trimmed.length === 0) return false;
-            // إذا بدأ بـ < فهو وسم HTML/SVG مباشر وليس مسار ملف صورة
             if (trimmed.startsWith('<')) return false;
             return true;
         }
 
         /**
          * دالة تبني كود HTML المناسب لعرض الاستيكر (سواء كان مسار صورة أو كود SVG مباشر)
-         * مع إضافة معالجة تلقائية في حال لم يتم العثور على ملف الصورة في المسار المحدد.
          */
         function buildStickerMediaHtml(src, altName, imgClasses, svgWrapperClasses, draggableAttr = '') {
             const cleanSrc = (src || '').trim();
             if (isImageSourcePath(cleanSrc)) {
-                // نستخدم encodeURI للحفاظ على المسافات في أسماء الملفات مثل (Untitled-1 copy.png) إن وجدت
                 const safeSrc = cleanSrc.startsWith('data:') ? cleanSrc : encodeURI(cleanSrc);
                 return `<img src="${safeSrc}" ${draggableAttr} class="${imgClasses}" alt="${altName || 'sticker'}" onerror="this.onerror=null; this.style.opacity='0.4'; this.title='تعذر العثور على الصورة في المسار: ${cleanSrc}';">`;
             }
@@ -1187,7 +1180,6 @@
         const BackgroundMusic = (() => {
             let audioEl = null;
 
-            /* تهيئة عنصر الصوت وضبط التكرار ومستوى الصوت */
             function init() {
                 if (!APP_CONFIG.backgroundMusicSrc || APP_CONFIG.backgroundMusicSrc.trim() === '') return;
                 audioEl = new Audio(APP_CONFIG.backgroundMusicSrc);
@@ -1195,7 +1187,6 @@
                 audioEl.volume = Math.max(0, Math.min(1, APP_CONFIG.bgMusicVolume));
             }
 
-            /* تشغيل الموسيقى إذا كان الصوت مفعلاً */
             function play() {
                 if (!audioEl && APP_CONFIG.backgroundMusicSrc) init();
                 if (audioEl && SoundFX.isEnabled()) {
@@ -1204,7 +1195,6 @@
                 }
             }
 
-            /* إيقاف الموسيقى مؤقتاً */
             function pause() {
                 if (audioEl) audioEl.pause();
             }
@@ -1212,16 +1202,12 @@
             return { init, play, pause };
         })();
 
-        /* تشغيل موسيقى الخلفية عند أول نقرة للمستخدم في الصفحة (بسبب سياسة المتصفحات) */
         document.addEventListener('pointerdown', () => {
             if (SoundFX.isEnabled() && APP_CONFIG.backgroundMusicSrc) {
                 BackgroundMusic.play();
             }
         }, { once: true });
 
-        /**
-         * فتح فيديو الشرح على يوتيوب المحدد في APP_CONFIG.tutorialYoutubeUrl
-         */
         function openTutorialVideo() {
             if (!APP_CONFIG.tutorialYoutubeUrl) {
                 showToast('يرجى إضافة رابط فيديو اليوتيوب في إعدادات الكود (APP_CONFIG.tutorialYoutubeUrl)');
@@ -1232,13 +1218,11 @@
 
         // =========================================================================
         // 🔊 [محرك المؤثرات الصوتية التفاعلي - Web Audio Sound Effects]
-        // يولّد أصوات نقرات وتوزيع وحذف بدون الحاجة لملفات صوت خارجية
         // =========================================================================
         const SoundFX = (() => {
             let ctx = null;
             let enabled = true;
 
-            /* إنشاء أو استئناف سياق الصوت في المتصفح */
             function getContext() {
                 if (!ctx && (window.AudioContext || window.webkitAudioContext)) {
                     ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -1249,13 +1233,11 @@
                 return ctx;
             }
 
-            /* حساب مستوى الصوت الفعلي بناءً على APP_CONFIG.sfxVolume */
             function vol(baseLevel) {
                 const master = Math.max(0, Math.min(1, APP_CONFIG.sfxVolume));
                 return Math.max(0.0001, baseLevel * (master / 0.45));
             }
 
-            /* صوت نقرة زر خفيفة */
             function playClick(pitch = 620) {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1274,7 +1256,6 @@
                 osc.stop(now + 0.065);
             }
 
-            /* صوت تفعيل أو إيقاف خيار (Toggle) */
             function playToggle(isOn = true) {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1293,7 +1274,6 @@
                 osc.stop(now + 0.1);
             }
 
-            /* صوت موسيقي عند إعادة توزيع الاستيكرز هندسياً أو عشوائياً */
             function playDistribute(mode = 'geo') {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1328,7 +1308,6 @@
                 });
             }
 
-            /* صوت لصق الاستيكر على سطح الجهاز */
             function playStickPop() {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1348,7 +1327,6 @@
                 osc.stop(now + 0.125);
             }
 
-            /* صوت طرق خشبي خفيف عند وضع الاستيكر على الرف العلوي */
             function playWoodTap() {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1367,7 +1345,6 @@
                 osc.stop(now + 0.09);
             }
 
-            /* صوت حذف استيكر */
             function playDelete() {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1386,7 +1363,6 @@
                 osc.stop(now + 0.16);
             }
 
-            /* نغمة نجاح عند إتمام العملية */
             function playSuccess() {
                 if (!enabled || APP_CONFIG.sfxVolume <= 0) return;
                 const audio = getContext();
@@ -1429,25 +1405,20 @@
 
         // =========================================================================
         // 1. [قاعدة بيانات الأجهزة - Device Models Database]
-        // يمكنك إضافة أي جهاز جديد هنا مع تحديد عرضه وارتفاعه الحقيقي بالسنتيمتر (cm)
         // =========================================================================
         const DEVICE_MODELS = [
-            // أجهزة ماك بوك (MacBook)
             { id: 'mbp14', category: 'macbook', name: 'MacBook Pro 14"', widthCm: 31.26, heightCm: 22.12, radius: '16px' },
             { id: 'mbp16', category: 'macbook', name: 'MacBook Pro 16"', widthCm: 35.57, heightCm: 24.81, radius: '18px' },
             { id: 'mba13', category: 'macbook', name: 'MacBook Air 13"', widthCm: 30.41, heightCm: 21.50, radius: '15px' },
             { id: 'mba15', category: 'macbook', name: 'MacBook Air 15"', widthCm: 34.04, heightCm: 23.76, radius: '17px' },
-            // أجهزة لابتوب ويندوز (Laptops)
             { id: 'win14', category: 'laptop', name: 'Laptop 14" (Dell/HP)', widthCm: 32.10, heightCm: 21.40, radius: '12px' },
             { id: 'win15', category: 'laptop', name: 'Laptop 15.6" القياسي', widthCm: 35.80, heightCm: 23.60, radius: '12px' },
             { id: 'win16', category: 'laptop', name: 'Gaming 16" (Lenovo/Asus)', widthCm: 35.60, heightCm: 25.20, radius: '10px' },
             { id: 'win17', category: 'laptop', name: 'Laptop 17.3" الكبير', widthCm: 39.80, heightCm: 26.50, radius: '12px' },
-            // أجهزة آيباد (iPads)
             { id: 'ipad11', category: 'ipad', name: 'iPad Pro 11" / Air', widthCm: 17.85, heightCm: 24.76, radius: '22px' },
             { id: 'ipad13', category: 'ipad', name: 'iPad Pro 12.9" / 13"', widthCm: 21.49, heightCm: 28.06, radius: '24px' },
             { id: 'ipadmini', category: 'ipad', name: 'iPad mini 8.3"', widthCm: 13.48, heightCm: 19.54, radius: '18px' },
             { id: 'ipad10', category: 'ipad', name: 'iPad 10.9" (الجيل 10)', widthCm: 17.95, heightCm: 24.86, radius: '20px' },
-            // أجهزة الموبايل (Mobiles) مع أبعاد الكاميرا المحمية بالسنتيمتر (camW, camH)
             { id: 'iphone15pm', category: 'mobile', phoneType: 'iphone', name: 'iPhone 15 / 16 Pro Max', widthCm: 7.76, heightCm: 16.30, radius: '26px', camW: 3.8, camH: 4.0 },
             { id: 'iphone15', category: 'mobile', phoneType: 'iphone', name: 'iPhone 15 / 16 العادي', widthCm: 7.16, heightCm: 14.76, radius: '24px', camW: 3.3, camH: 3.5 },
             { id: 's24ultra', category: 'mobile', phoneType: 'android', name: 'Samsung S24 Ultra', widthCm: 7.90, heightCm: 16.23, radius: '14px', camW: 2.3, camH: 5.4 },
@@ -1470,7 +1441,6 @@
             { id: 'coral', name: 'برتقالي مرجاني', className: 'finish-coral', swatch: '#f97316' }
         ];
 
-        // الأحجام الافتراضية لعناصر الغرفة (1.0 = 100%)
         const DEFAULT_SCENE_SCALES = {
             laptop: 0.9,
             window: 1.0,
@@ -1484,33 +1454,13 @@
 
         // =========================================================================
         // 2. [سحب بيانات شيتات الاستيكرز من ملف sheetsdata.json أو sheetsdata.js]
-        // يتم تعبئة هذه المصفوفة تلقائياً من الملف الخارجي (روابط الصور أونلاين https://...)
         // =========================================================================
         let STICKER_SHEETS = [];
 
-        /* =========================================================================
-           📘 أولاً: الصيغة المطلوبة داخل ملف ( sheetsdata.json )
-           انسخ هذا الهيكل وضعه داخل ملف باسم sheetsdata.json وضع روابط الصور الأونلاين:
-           -------------------------------------------------------------------------
-       
-           ========================================================================= */
-
-        /* =========================================================================
-           📙 ثانياً: الصيغة المطلوبة داخل ملف ( sheetsdata.js )
-           إذا فضّلت استخدام ملف JS بدلاً من JSON، أنشئ ملفاً باسم sheetsdata.js وضع بداخله:
-           -------------------------------------------------------------------------
-         
-           ========================================================================= */
-
-        /**
-         * دالة سحب بيانات الشيتات تلقائياً من ملف sheetsdata.json أو sheetsdata.js
-         * تحاول أولاً قراءة ملف sheetsdata.json، وإذا لم يوجد أو تعذر فتحه تتحول تلقائياً لقراءة sheetsdata.js
-         */
         async function loadSheetsData() {
             const jsonPath = (APP_CONFIG.sheetsDataJsonSrc || 'sheetsdata.json').trim();
             const jsPath = (APP_CONFIG.sheetsDataJsSrc || 'sheetsdata.js').trim();
 
-            // 1. المحاولة الأولى: سحب البيانات من ملف sheetsdata.json
             if (jsonPath) {
                 try {
                     const response = await fetch(jsonPath, { cache: 'no-store' });
@@ -1535,7 +1485,6 @@
                 }
             }
 
-            // 2. المحاولة الثانية (البديلة): سحب البيانات من ملف sheetsdata.js
             if (jsPath) {
                 await new Promise((resolve) => {
                     const script = document.createElement('script');
@@ -1561,9 +1510,6 @@
             updateJsonStatusBadge();
         }
 
-        /**
-         * تحديث شارة عدد الشيتات الجاهزة في القائمة الجانبية
-         */
         function updateJsonStatusBadge() {
             const badge = document.getElementById('jsonStatusBadge');
             if (badge) {
@@ -1573,36 +1519,35 @@
 
         // =========================================================================
         // 🧠 [الحالة العامة للتطبيق - Application State]
-        // تحفظ الجهاز المختار، الاستيكرز الموضوعة عليه، الاستيكرز في الرف، والزوايا
         // =========================================================================
         let state = {
-            theme: 'dark',                         // الثيم الحالي: 'dark' أو 'light'
-            activeCategory: 'macbook',             // التبويب النشط للأجهزة: 'macbook' | 'laptop' | 'ipad' | 'mobile'
-            currentDevice: { ...DEVICE_MODELS[1] },// الجهاز المعروض حالياً (الافتراضي MacBook Pro 16)
-            lastSelectedLaptopId: 'mbp16',         // آخر لابتوب تم اختياره للتبديل السريع
-            lastSelectedTabletId: 'ipad11',        // آخر آيباد تم اختياره للتبديل السريع
-            lastSelectedMobileId: 'iphone15pm',    // آخر موبايل تم اختياره للتبديل السريع
-            customDevicesById: {},                 // الأجهزة ذات المقاسات المخصصة التي أدخلها المستخدم
-            currentFinish: DEVICE_FINISHES[5],     // لون الجهاز الحالي (الافتراضي روز جولد)
-            isSceneEditMode: false,                // هل وضع تحريك عناصر الغرفة مفعل؟
-            avoidLogo: true,                       // هل تجنب شعار المنتصف تلقائياً مفعل؟
-            deviceStickersMap: {},                 // ذاكرة حفظ استيكرز كل جهاز بشكل مستقل
-            activeStickers: [],                    // الاستيكرز المعروضة حالياً على الجهاز
-            shelfStickers: [],                     // الاستيكرز المركونة في الرف الخشبي العلوي
-            selectedStickerId: null,               // معرف الاستيكر المحدد حالياً
-            multiSelectedIds: [],                  // معرفات الاستيكرز المحددة كمجموعة
-            multiActionMode: 'move',               // وضع التحديد المتعدد: 'move' للتحريك أو 'draw' لرسم مسار
-            pathGapPx: DEFAULT_FREEHAND_PATH_GAP_PX, // المسافة بين الاستيكرز على المسار المرسوم
-            lastDrawnPoints: null,                 // نقاط آخر مسار تم رسمه لتعديل المسافة حياً
-            swapSourceId: null,                    // معرف الاستيكر الأول في وضع تبديل الأماكن
-            selectedSceneElement: null,            // عنصر الغرفة المحدد حالياً في وضع التعديل
-            geoPatternIndex: 0,                    // رقم النمط الهندسي الحالي
-            allowOverlap: false,                   // السماح بتداخل الاستيكرز أم لا
-            pendingAction: null,                   // عملية معلقة بانتظار تأكيد الإضافة أو الاستبدال
-            pxPerCm: 14,                           // معامل التحويل من سنتيمتر إلى بكسل على الشاشة
-            maxZIndex: 20,                         // أعلى طبقة ظهور للاستيكرز
-            autoSceneLayout: {},                   // المواقع التلقائية لعناصر الغرفة حسب حجم الشاشة
-            sceneTransforms: {                     // إزاحة وتكبير كل عنصر في المشهد
+            theme: 'dark',
+            activeCategory: 'macbook',
+            currentDevice: { ...DEVICE_MODELS[1] },
+            lastSelectedLaptopId: 'mbp16',
+            lastSelectedTabletId: 'ipad11',
+            lastSelectedMobileId: 'iphone15pm',
+            customDevicesById: {},
+            currentFinish: DEVICE_FINISHES[5],
+            isSceneEditMode: false,
+            avoidLogo: true,
+            deviceStickersMap: {},
+            activeStickers: [],
+            shelfStickers: [],
+            selectedStickerId: null,
+            multiSelectedIds: [],
+            multiActionMode: 'move',
+            pathGapPx: DEFAULT_FREEHAND_PATH_GAP_PX,
+            lastDrawnPoints: null,
+            swapSourceId: null,
+            selectedSceneElement: null,
+            geoPatternIndex: 0,
+            allowOverlap: false,
+            pendingAction: null,
+            pxPerCm: 14,
+            maxZIndex: 20,
+            autoSceneLayout: {},
+            sceneTransforms: {
                 laptop: { x: 0, y: 0, scale: DEFAULT_SCENE_SCALES.laptop, deleted: false },
                 window: { x: 0, y: 0, scale: DEFAULT_SCENE_SCALES.window, deleted: false },
                 board: { x: 0, y: 0, scale: DEFAULT_SCENE_SCALES.board, deleted: false },
@@ -1614,25 +1559,21 @@
             }
         };
 
-        /* الحصول على مفتاح فريد لحفظ استيكرز كل جهاز في الذاكرة */
         function getDeviceMemoryKey(dev = state.currentDevice) {
             return dev.id || `${dev.category}_${dev.widthCm}x${dev.heightCm}`;
         }
 
-        /* حفظ الاستيكرز الحالية للجهاز النشط */
         function saveCurrentDeviceStickers() {
             const key = getDeviceMemoryKey();
             state.deviceStickersMap[key] = state.activeStickers.map(s => ({ ...s }));
         }
 
-        /* استرجاع الاستيكرز المحفوظة سابقاً للجهاز عند العودة إليه */
         function loadStickersForDevice(dev) {
             const key = getDeviceMemoryKey(dev);
             const saved = state.deviceStickersMap[key] || [];
             state.activeStickers = saved.map(s => ({ ...s }));
         }
 
-        /* تذكر آخر جهاز تم اختياره في كل فئة (لابتوب / تابلت / موبايل) */
         function rememberLastDeviceForCategory(dev) {
             if (dev.category === 'macbook' || dev.category === 'laptop') {
                 state.lastSelectedLaptopId = dev.id;
@@ -1643,21 +1584,16 @@
             }
         }
 
-        /* البحث عن بيانات جهاز بواسطة معرفه (ID) */
         function findDeviceById(id) {
             return DEVICE_MODELS.find(d => d.id === id) || state.customDevicesById[id] || null;
         }
 
-        // مراجع عناصر DOM الأساسية في الصفحة
         const workspaceEl = document.getElementById('workspaceContainer');
         const assemblyEl = document.getElementById('laptopAssembly');
         const lidEl = document.getElementById('laptopLid');
         const stickersLayerEl = document.getElementById('stickersLayer');
         const floatingGizmoEl = document.getElementById('floatingGizmo');
 
-        /**
-         * رسم اللوجو في منتصف الجهاز (من APP_CONFIG.customBrandLogoSvg أو الدائرة الافتراضية)
-         */
         function renderCustomBrandLogo() {
             const container = document.getElementById('centerBrandLogo');
             if (!container) return;
@@ -1673,9 +1609,6 @@
         // 3. [دوال التحكم في الواجهة - UI Controls & Toggles]
         // =========================================================================
 
-        /**
-         * تصغير أو توسيع القائمة الجانبية لتوفير مساحة أكبر للمعاينة
-         */
         function toggleSidebar() {
             const sidebar = document.getElementById('controlSidebar');
             const icon = document.getElementById('sidebarToggleIcon');
@@ -1693,9 +1626,6 @@
             setTimeout(updateScaleAndDimensions, 320);
         }
 
-        /**
-         * طيّ أو فتح أي قسم قابل للطيّ داخل القائمة الجانبية (مثل قسم الأجهزة أو الألوان)
-         */
         function toggleCollapsibleSection(bodyId, arrowId) {
             const body = document.getElementById(bodyId);
             const arrow = document.getElementById(arrowId);
@@ -1711,9 +1641,6 @@
             }
         }
 
-        /**
-         * تشغيل أو كتم المؤثرات الصوتية وموسيقى الخلفية
-         */
         function toggleSoundEffects() {
             const nextState = !SoundFX.isEnabled();
             SoundFX.setEnabled(nextState);
@@ -1733,9 +1660,6 @@
             }
         }
 
-        /**
-         * تفعيل أو إيقاف تجنب وضع الاستيكرز فوق شعار المنتصف تلقائياً عند التوزيع
-         */
         function toggleAvoidLogo() {
             state.avoidLogo = !state.avoidLogo;
             SoundFX.playToggle(state.avoidLogo);
@@ -1760,9 +1684,6 @@
             }
         }
 
-        /**
-         * التبديل بين الوضع الليلي (Dark) والنهاري (Light) وتحديث ألوان جميع القوائم
-         */
         function toggleTheme() {
             const body = document.body;
             const header = document.getElementById('mainHeader');
@@ -1810,9 +1731,6 @@
             renderSheetsGallery();
         }
 
-        /**
-         * إظهار رسالة إشعار سريعة أسفل الشاشة لمدة 3 ثوانٍ
-         */
         function showToast(msg) {
             const toast = document.getElementById('toastMsg');
             const text = document.getElementById('toastText');
@@ -1827,9 +1745,6 @@
             }, 3000);
         }
 
-        /**
-         * إظهار نافذة تحذير إذا كان حجم الاستيكر أكبر من سطح الجهاز المختار
-         */
         function showSizeWarning(itemName, wCm, hCm) {
             const modal = document.getElementById('sizeWarningModal');
             const details = document.getElementById('sizeWarningDetails');
@@ -1838,14 +1753,12 @@
             modal.classList.add('flex');
         }
 
-        /* إغلاق نافذة تحذير المقاس */
         function closeSizeWarning() {
             const modal = document.getElementById('sizeWarningModal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
         }
 
-        /* إخفاء شريط تحذير التكبير الزائد */
         function dismissZoomWarning() {
             const banner = document.getElementById('zoomWarningBanner');
             if (banner) banner.classList.add('hidden');
@@ -1855,9 +1768,6 @@
         // 4. [إدارة الأجهزة والمقاسات والألوان وحماية الكاميرات - Devices & Scales]
         // =========================================================================
 
-        /**
-         * تغيير فئة الأجهزة المعروضة في القائمة (ماك بوك / لابتوب / آيباد / موبايل)
-         */
         function setDeviceCategory(cat) {
             state.activeCategory = cat;
             SoundFX.playClick(580);
@@ -1871,9 +1781,6 @@
             renderDeviceModels();
         }
 
-        /**
-         * رسم أزرار موديلات الأجهزة التابعة للفئة المختارة في القائمة الجانبية
-         */
         function renderDeviceModels() {
             const grid = document.getElementById('laptopModelsGrid');
             if (!grid) return;
@@ -1894,9 +1801,6 @@
             }).join('');
         }
 
-        /**
-         * اختيار موديل جهاز محدد وتحديث المسرح والاستيكرز المحفوظة له
-         */
         function selectDevice(deviceId) {
             const found = findDeviceById(deviceId);
             if (!found) return;
@@ -1923,9 +1827,6 @@
             showToast(`تم اختيار: ${found.name} (${state.activeStickers.length} استيكر محفوظ)`);
         }
 
-        /**
-         * تطبيق المقاس المخصص بالسنتيمتر الذي أدخله المستخدم يدوياً
-         */
         function applyCustomDimensions() {
             const w = parseFloat(document.getElementById('customWidthInput').value);
             const h = parseFloat(document.getElementById('customHeightInput').value);
@@ -1967,9 +1868,6 @@
             showToast(`تم تطبيق المقاس: ${w} × ${h} cm`);
         }
 
-        /**
-         * تحديد أسماء الأجهزة المستهدفة لأسهم التنقل المثلثة يمين ويسار الجهاز
-         */
         function getDirectionalTargets() {
             const cat = state.currentDevice.category;
             if (cat === 'macbook' || cat === 'laptop') {
@@ -1990,9 +1888,6 @@
             };
         }
 
-        /**
-         * تحديث النصوص أسفل أزرار الأسهم المثلثة يمين ويسار الجهاز
-         */
         function updateDirectionalSwitchButtons() {
             const targets = getDirectionalTargets();
             const rLabel = document.getElementById('switchRightLabel');
@@ -2001,9 +1896,6 @@
             if (lLabel) lLabel.textContent = targets.left.label;
         }
 
-        /**
-         * الانتقال السريع بين اللابتوب والآيباد والموبايل عند الضغط على الأسهم المثلثة
-         */
         function handleDirectionalSwitch(side) {
             const targets = getDirectionalTargets();
             const targetGroup = side === 'right' ? targets.right.targetGroup : targets.left.targetGroup;
@@ -2039,9 +1931,6 @@
             }
         }
 
-        /**
-         * نقل جميع الاستيكرز الموجودة على الجهاز دفعة واحدة إلى الرف الخشبي العلوي
-         */
         function parkAllStickersToShelf() {
             if (state.activeStickers.length === 0) {
                 showToast('لا توجد استيكرز على الجهاز لركنها!');
@@ -2059,9 +1948,6 @@
             showToast(`تم ركن ${count} استيكر في الرف الخشبي 🪵`);
         }
 
-        /**
-         * رسم دوائر ألوان الأجهزة في القائمة الجانبية
-         */
         function renderDeviceColors() {
             const grid = document.getElementById('deviceColorsGrid');
             if (!grid) return;
@@ -2077,9 +1963,6 @@
             }).join('');
         }
 
-        /**
-         * تغيير لون خامة الجهاز الحالي
-         */
         function selectDeviceFinish(finishId) {
             const fin = DEVICE_FINISHES.find(f => f.id === finishId);
             if (!fin || !lidEl) return;
@@ -2092,9 +1975,6 @@
             renderDeviceColors();
         }
 
-        /**
-         * حساب إحداثيات منطقة الكاميرا الممنوع تغطيتها بالسنتيمتر (للآيباد والموبايل)
-         */
         function getForbiddenCameraBoxCm() {
             const cat = state.currentDevice.category;
             if (cat === 'ipad') {
@@ -2108,9 +1988,6 @@
             return null;
         }
 
-        /**
-         * إبقاء الاستيكر داخل حدود الجهاز ومنعه من الدخول فوق منطقة الكاميرات
-         */
         function clampStickerInsideDevice(st) {
             const devW = state.currentDevice.widthCm;
             const devH = state.currentDevice.heightCm;
@@ -2138,9 +2015,6 @@
             }
         }
 
-        /**
-         * إظهار أو إخفاء وحدة الكاميرا ومفصلة اللابتوب حسب نوع الجهاز المختار
-         */
         function enforceCameraVisibility() {
             const ipadCam = document.getElementById('ipadCameraBump');
             const mobileCam = document.getElementById('mobileCameraBump');
@@ -2203,9 +2077,6 @@
             }
         }
 
-        /**
-         * ضبط مواقع وأحجام عناصر الغرفة (الشباك، السبورة، المروحة، المج) لتتناسب مع مقاس الشاشة
-         */
         function fitSceneElementsToViewport() {
             if (!workspaceEl) return;
             const wsRect = workspaceEl.getBoundingClientRect();
@@ -2271,9 +2142,6 @@
             });
         }
 
-        /**
-         * حساب مقياس الرسم (pxPerCm) وتحديث أبعاد الجهاز على الشاشة بدقة 1:1
-         */
         function updateScaleAndDimensions() {
             if (!workspaceEl || !lidEl) return;
 
@@ -2309,7 +2177,6 @@
             renderStickers();
         }
 
-        /* إعادة ضبط الأبعاد تلقائياً عند تغيير حجم نافذة المتصفح */
         window.addEventListener('resize', () => {
             updateScaleAndDimensions();
         });
@@ -2324,9 +2191,6 @@
         // 5. [عرض معرض الشيتات وتطبيقها - Sheets Gallery & Application]
         // =========================================================================
 
-        /**
-         * رسم بطاقات الشيتات الجاهزة في القائمة الجانبية مع معاينة مصغرة لأول 4 استيكرز
-         */
         function renderSheetsGallery() {
             const gallery = document.getElementById('sheetsGallery');
             if (!gallery) return;
@@ -2334,7 +2198,6 @@
 
             gallery.innerHTML = STICKER_SHEETS.map(sheet => {
                 const previews = sheet.stickers.slice(0, 4).map(st => {
-                    // استخدام الدالة الذكية لعرض الصورة سواء كانت مسار ملف محلي أو رابط أو SVG
                     return buildStickerMediaHtml(
                         st.svg,
                         st.name,
@@ -2357,9 +2220,6 @@
             }).join('');
         }
 
-        /**
-         * عند الضغط على شيت: يسأل المستخدم عن الإضافة أو الاستبدال إذا كان الجهاز يحتوي على استيكرز
-         */
         function requestApplySheet(sheetId) {
             const sheet = STICKER_SHEETS.find(s => s.id === sheetId);
             if (!sheet) return;
@@ -2375,9 +2235,6 @@
             }
         }
 
-        /**
-         * تأكيد اختيار المستخدم (إضافة مع الموجود 'append' أو استبدال 'replace')
-         */
         function confirmPendingStickerAction(mode) {
             const pending = state.pendingAction;
             closeAddOrReplaceModal();
@@ -2390,7 +2247,6 @@
             }
         }
 
-        /* إغلاق نافذة الإضافة أو الاستبدال */
         function closeAddOrReplaceModal() {
             const modal = document.getElementById('addOrReplaceModal');
             modal.classList.add('hidden');
@@ -2398,9 +2254,6 @@
             state.pendingAction = null;
         }
 
-        /**
-         * تطبيق الشيت المختار على الجهاز بعد التأكد من ملاءمة المقاسات
-         */
         function applySheet(sheet, { mode = 'replace' } = {}) {
             const dev = state.currentDevice;
             const validItems = [];
@@ -2436,9 +2289,6 @@
             showToast(`تم تطبيق شيت "${sheet.title}" بنجاح`);
         }
 
-        /**
-         * تطبيق الاستيكرز المستخرجة من ملف PDF أو صورة مرفوعة
-         */
         function applyCustomItems(items, { mode = 'replace' } = {}) {
             const dev = state.currentDevice;
             for (const st of items) {
@@ -2464,10 +2314,10 @@
 
         // =========================================================================
         // 6. [محرك التوزيع الهندسي والعشوائي ومنع التداخل - Layout Engine]
+        // (يعتمد على مصفوفة GEOMETRIC_PATTERNS المحملة من geometric_patterns.js)
         // =========================================================================
         let overlapBannerTimer = null;
 
-        /* إظهار شريط حالة التداخل أعلى المسرح وإخفاؤه تلقائياً بعد 7 ثوانٍ */
         function showOverlapBanner() {
             const banner = document.getElementById('overlapStatusBanner');
             if (!banner) return;
@@ -2478,7 +2328,6 @@
             }, 7000);
         }
 
-        /* إخفاء شريط حالة التداخل */
         function hideOverlapBanner() {
             const banner = document.getElementById('overlapStatusBanner');
             if (!banner) return;
@@ -2489,9 +2338,6 @@
             }, 300);
         }
 
-        /**
-         * تبديل وضع منع التداخل أو السماح بالتداخل
-         */
         function handleOverlapToggleChange() {
             const chk = document.getElementById('allowOverlapCheck');
             state.allowOverlap = chk.checked;
@@ -2523,12 +2369,10 @@
             }
         }
 
-        /* المسافة الفاصلة بالسنتيمتر بين الاستيكرز (0.35 سم عند منع التداخل) */
         function getStrictGapCm() {
             return state.allowOverlap ? -0.4 : 0.35;
         }
 
-        /* فحص ما إذا كان مستطيلان (استيكران) يتداخلان مع بعضهما */
         function boxesOverlap(a, b, gap = 0.25) {
             return !(
                 a.x + a.w + gap <= b.x ||
@@ -2538,7 +2382,6 @@
             );
         }
 
-        /* فحص ما إذا كان الاستيكر يلامس منطقة الكاميرا أو شعار المنتصف المحمي */
         function hitsForbiddenZones(box, devW, devH, avoidLogo) {
             const camBox = getForbiddenCameraBoxCm();
             if (camBox && boxesOverlap(box, camBox, 0.25)) {
@@ -2557,7 +2400,6 @@
             return false;
         }
 
-        /* البحث عن أقرب مكان فارغ على سطح الجهاز لا يتداخل مع الاستيكرز الأخرى */
         function findFreeSlot(w, h, devW, devH, placedBoxes, avoidLogo, gapCm) {
             const margin = 0.35;
             const step = 0.35;
@@ -2578,7 +2420,6 @@
             };
         }
 
-        /* توزيع الاستيكرز الجديدة فقط في الأماكن الفارغة دون تحريك الاستيكرز القديمة */
         function placeOnlyNewStickers(newItems) {
             const devW = state.currentDevice.widthCm;
             const devH = state.currentDevice.heightCm;
@@ -2598,224 +2439,8 @@
             }
         }
 
-        // =========================================================================
-        // 📐 [مكتبة الأنماط الهندسية المتناظرة - 40+ شكل هندسي للتوزيع التلقائي]
-        // =========================================================================
-        const GEOMETRIC_PATTERNS = [
-            {
-                name: 'إطار الزوايا المتناظر', fn: (i, n) => {
-                    const corners = [[0.18, 0.25], [0.82, 0.25], [0.18, 0.84], [0.82, 0.84], [0.5, 0.22], [0.5, 0.86], [0.18, 0.54], [0.82, 0.54]];
-                    const p = corners[i % corners.length];
-                    return { rx: p[0], ry: p[1], rot: (i % 2 === 0 ? -8 : 8) };
-                }
-            },
-            {
-                name: 'دائرة متناظرة حول الشعار', fn: (i, n) => {
-                    const angle = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
-                    return { rx: 0.5 + Math.cos(angle) * 0.34, ry: 0.54 + Math.sin(angle) * 0.32, rot: Math.round((angle * 180 / Math.PI) + 90) };
-                }
-            },
-            {
-                name: 'توزيع قطري مزدوج (X)', fn: (i, n) => {
-                    const t = n <= 1 ? 0.5 : i / (n - 1);
-                    const isFirstDiag = i % 2 === 0;
-                    return { rx: 0.2 + t * 0.6, ry: isFirstDiag ? (0.26 + t * 0.58) : (0.84 - t * 0.58), rot: isFirstDiag ? -12 : 12 };
-                }
-            },
-            {
-                name: 'صف علوي وسفلي متوازن', fn: (i, n) => {
-                    const isTop = i % 2 === 0;
-                    const col = Math.floor(i / 2);
-                    const cols = Math.ceil(n / 2);
-                    const rx = cols <= 1 ? 0.5 : 0.2 + (col / (cols - 1)) * 0.6;
-                    return { rx, ry: isTop ? 0.28 : 0.8, rot: (col % 2 === 0 ? -6 : 6) };
-                }
-            },
-            {
-                name: 'شكل معين هندسي (Diamond)', fn: (i, n) => {
-                    const angle = (i / Math.max(1, n)) * Math.PI * 2;
-                    const r = 0.34 / (Math.abs(Math.cos(angle)) + Math.abs(Math.sin(angle)));
-                    return { rx: 0.5 + Math.cos(angle) * r, ry: 0.54 + Math.sin(angle) * r, rot: 0 };
-                }
-            },
-            {
-                name: 'شبكة مربعات متوازنة', fn: (i, n, dw, dh) => {
-                    const cols = Math.max(1, Math.ceil(Math.sqrt(n * (dw / Math.max(dh, 0.1)))));
-                    const rows = Math.max(1, Math.ceil(n / cols));
-                    const col = i % cols;
-                    const row = Math.floor(i / cols);
-                    return { rx: cols === 1 ? 0.5 : 0.13 + col / (cols - 1) * 0.74, ry: rows === 1 ? 0.5 : 0.16 + row / (rows - 1) * 0.68, rot: 0 };
-                }
-            },
-            {
-                name: 'شبكة متداخلة (Brick Grid)', fn: (i, n, dw, dh) => {
-                    const cols = Math.max(2, Math.ceil(Math.sqrt(n * (dw / Math.max(dh, 0.1)))));
-                    const rows = Math.ceil(n / cols);
-                    const row = Math.floor(i / cols);
-                    const col = i % cols;
-                    const offset = row % 2 ? 0.5 : 0;
-                    return { rx: 0.12 + ((col + offset) / Math.max(1, cols - 0.5)) * 0.76, ry: rows === 1 ? 0.5 : 0.16 + row / (rows - 1) * 0.68, rot: (row % 2 ? 3 : -3) };
-                }
-            },
-            {
-                name: 'شبكة سداسية (Honeycomb)', fn: (i, n, dw, dh) => {
-                    const cols = Math.max(2, Math.ceil(Math.sqrt(n * (dw / Math.max(dh, 0.1)) * 1.15)));
-                    const rows = Math.ceil(n / cols);
-                    const row = Math.floor(i / cols);
-                    const col = i % cols;
-                    return { rx: 0.12 + ((col + (row % 2) * 0.5) / Math.max(1, cols - 0.5)) * 0.76, ry: rows === 1 ? 0.5 : 0.16 + row / (rows - 1) * 0.68, rot: (i % 2 ? 4 : -4) };
-                }
-            },
-            {
-                name: 'شبكة أعمدة رأسية', fn: (i, n) => {
-                    const cols = Math.max(2, Math.ceil(Math.sqrt(n * 1.8)));
-                    const rows = Math.ceil(n / cols);
-                    const col = i % cols;
-                    const row = Math.floor(i / cols);
-                    return { rx: 0.16 + col / Math.max(1, cols - 1) * 0.68, ry: rows === 1 ? 0.5 : 0.15 + row / (rows - 1) * 0.7, rot: (col % 2 ? 5 : -5) };
-                }
-            },
-            {
-                name: 'شرائط أفقية متوازنة', fn: (i, n) => {
-                    const rows = Math.max(2, Math.ceil(Math.sqrt(n / 1.7)));
-                    const cols = Math.ceil(n / rows);
-                    const row = i % rows;
-                    const col = Math.floor(i / rows);
-                    return { rx: cols === 1 ? 0.5 : 0.15 + col / (cols - 1) * 0.7, ry: 0.18 + row / (rows - 1) * 0.64, rot: 0 };
-                }
-            },
-            {
-                name: 'شبكة مثلثية متدرجة', fn: (i, n) => {
-                    const rows = Math.max(1, Math.ceil((Math.sqrt(8 * n + 1) - 1) / 2));
-                    const row = Math.floor((Math.sqrt(8 * i + 1) - 1) / 2);
-                    const col = i - row * (row + 1) / 2;
-                    const maxRow = Math.max(1, rows - 1);
-                    return { rx: 0.5 + ((col - row / 2) / maxRow) * 0.72, ry: rows === 1 ? 0.5 : 0.16 + row / maxRow * 0.68, rot: 0 };
-                }
-            },
-            {
-                name: 'شبكة معينات متكررة', fn: (i, n, dw, dh) => {
-                    const cols = Math.max(2, Math.ceil(Math.sqrt(n * (dw / Math.max(dh, 0.1)))));
-                    const rows = Math.ceil(n / cols);
-                    const row = Math.floor(i / cols);
-                    const col = i % cols;
-                    const shift = row % 2 ? 0.5 : 0;
-                    return { rx: 0.13 + ((col + shift) / Math.max(1, cols - 0.5)) * 0.74, ry: rows === 1 ? 0.5 : 0.15 + row / (rows - 1) * 0.7, rot: 45 };
-                }
-            },
-            {
-                name: 'شبكة مربعات مع فراغ مركزي', fn: (i, n) => {
-                    const cols = Math.max(3, Math.ceil(Math.sqrt(n * 1.7)));
-                    const rows = Math.ceil(n / cols);
-                    let col = i % cols;
-                    let row = Math.floor(i / cols);
-                    let rx = 0.13 + col / Math.max(1, cols - 1) * 0.74;
-                    let ry = rows === 1 ? 0.5 : 0.15 + row / (rows - 1) * 0.7;
-                    if (Math.abs(rx - 0.5) < 0.13 && Math.abs(ry - 0.5) < 0.16) {
-                        rx = rx < 0.5 ? 0.28 : 0.72;
-                    }
-                    return { rx, ry, rot: 0 };
-                }
-            },
-            {
-                name: 'إطار سداسي', fn: (i, n) => {
-                    const a = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
-                    const r = 0.36;
-                    return { rx: 0.5 + Math.cos(a) * r, ry: 0.5 + Math.sin(a) * r * 0.88, rot: a * 180 / Math.PI + 90 };
-                }
-            },
-            {
-                name: 'إطار ثماني', fn: (i, n) => {
-                    const vertices = [[0.5, 0.12], [0.77, 0.23], [0.88, 0.5], [0.77, 0.77], [0.5, 0.88], [0.23, 0.77], [0.12, 0.5], [0.23, 0.23]];
-                    const p = (i / Math.max(1, n)) * vertices.length;
-                    const k = Math.floor(p) % vertices.length;
-                    const t = p - Math.floor(p);
-                    const a = vertices[k];
-                    const b = vertices[(k + 1) % vertices.length];
-                    return { rx: a[0] + (b[0] - a[0]) * t, ry: a[1] + (b[1] - a[1]) * t, rot: 0 };
-                }
-            },
-            {
-                name: 'إطار خماسي', fn: (i, n) => {
-                    const a = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
-                    return { rx: 0.5 + Math.cos(a) * 0.36, ry: 0.5 + Math.sin(a) * 0.36 * 0.9, rot: 0 };
-                }
-            },
-            {
-                name: 'إطار مثلثي', fn: (i, n) => {
-                    const vertices = [[0.5, 0.13], [0.86, 0.82], [0.14, 0.82]];
-                    const p = (i / Math.max(1, n)) * 3;
-                    const k = Math.floor(p) % 3;
-                    const t = p - Math.floor(p);
-                    const a = vertices[k];
-                    const b = vertices[(k + 1) % 3];
-                    return { rx: a[0] + (b[0] - a[0]) * t, ry: a[1] + (b[1] - a[1]) * t, rot: 0 };
-                }
-            },
-            {
-                name: 'محيط مستطيل ناعم', fn: (i, n) => {
-                    const vertices = [[0.16, 0.16], [0.84, 0.16], [0.84, 0.84], [0.16, 0.84]];
-                    const p = (i / Math.max(1, n)) * 4;
-                    const k = Math.floor(p) % 4;
-                    const t = p - Math.floor(p);
-                    const a = vertices[k];
-                    const b = vertices[(k + 1) % 4];
-                    return { rx: a[0] + (b[0] - a[0]) * t, ry: a[1] + (b[1] - a[1]) * t, rot: 0 };
-                }
-            },
-            {
-                name: 'مدار بيضاوي', fn: (i, n) => {
-                    const a = (i / Math.max(1, n)) * Math.PI * 2 - Math.PI / 2;
-                    return { rx: 0.5 + Math.cos(a) * 0.38, ry: 0.5 + Math.sin(a) * 0.3, rot: a * 180 / Math.PI + 90 };
-                }
-            },
-            {
-                name: 'قوس علوي (Arch)', fn: (i, n) => {
-                    const t = n <= 1 ? 0.5 : i / (n - 1);
-                    return { rx: 0.14 + t * 0.72, ry: 0.78 - Math.sin(t * Math.PI) * 0.5, rot: (t - 0.5) * 24 };
-                }
-            },
-            {
-                name: 'قوسان متعاكسان', fn: (i, n) => {
-                    const row = i % 2;
-                    const j = Math.floor(i / 2);
-                    const count = Math.ceil(n / 2);
-                    const t = count <= 1 ? 0.5 : j / (count - 1);
-                    const curve = Math.sin(t * Math.PI) * 0.28;
-                    return { rx: 0.14 + t * 0.72, ry: row === 0 ? 0.34 - curve : 0.66 + curve, rot: row === 0 ? (t - 0.5) * 22 : (0.5 - t) * 22 };
-                }
-            },
-            {
-                name: 'موجة جيبية واحدة', fn: (i, n) => {
-                    const t = n <= 1 ? 0.5 : i / (n - 1);
-                    return { rx: 0.13 + t * 0.74, ry: 0.5 + Math.sin(t * Math.PI * 2) * 0.25, rot: Math.cos(t * Math.PI * 2) * 14 };
-                }
-            },
-            {
-                name: 'دوامة ذهبية (Golden Spiral)', fn: (i, n) => {
-                    const angle = i * 2.399963229728653 - Math.PI / 2;
-                    const r = 0.08 + 0.34 * Math.sqrt((i + 1) / Math.max(1, n));
-                    return { rx: 0.5 + Math.cos(angle) * r, ry: 0.5 + Math.sin(angle) * r * 0.78, rot: angle * 180 / Math.PI + 90 };
-                }
-            },
-            {
-                name: 'بتلات ورد هندسي', fn: (i, n) => {
-                    const angle = i / Math.max(1, n) * Math.PI * 2 - Math.PI / 2;
-                    const r = 0.31 + Math.cos(angle * 5) * 0.045;
-                    return { rx: 0.5 + Math.cos(angle) * r, ry: 0.5 + Math.sin(angle) * r * 0.8, rot: angle * 180 / Math.PI + 90 };
-                }
-            },
-            {
-                name: 'توزيع فيبوناتشي متدرج', fn: (i, n) => {
-                    const angle = i * 2.399963229728653;
-                    const r = 0.1 + 0.32 * Math.sqrt((i + 0.5) / Math.max(1, n));
-                    return { rx: 0.5 + Math.cos(angle) * r, ry: 0.5 + Math.sin(angle) * r * 0.78, rot: (angle * 180 / Math.PI) % 360 };
-                }
-            }
-        ];
-
         /**
-         * تطبيق الشكل الهندسي التالي من مصفوفة GEOMETRIC_PATTERNS على الاستيكرز الحالية
+         * تطبيق الشكل الهندسي التالي من ملف geometric_patterns.js على الاستيكرز الحالية
          */
         function distributeGeometric(silent = false) {
             const count = state.activeStickers.length;
@@ -2824,10 +2449,15 @@
                 return;
             }
 
+            // قراءة مصفوفة الأنماط من الملف المجاور geometric_patterns.js مع وجود بديل احتياطي
+            const patternsList = (typeof GEOMETRIC_PATTERNS !== 'undefined' && Array.isArray(GEOMETRIC_PATTERNS) && GEOMETRIC_PATTERNS.length > 0)
+                ? GEOMETRIC_PATTERNS
+                : [{ name: 'توزيع متوازن', fn: (i, n) => ({ rx: (i + 1) / (n + 1), ry: 0.5, rot: 0 }) }];
+
             const devW = state.currentDevice.widthCm;
             const devH = state.currentDevice.heightCm;
             const avoidLogo = state.avoidLogo;
-            const pattern = GEOMETRIC_PATTERNS[state.geoPatternIndex % GEOMETRIC_PATTERNS.length];
+            const pattern = patternsList[state.geoPatternIndex % patternsList.length];
             state.geoPatternIndex++;
 
             const gapCm = getStrictGapCm();
@@ -2867,9 +2497,6 @@
             renderStickers();
         }
 
-        /**
-         * إعادة توزيع الاستيكرز بشكل عشوائي متوازن على سطح الجهاز
-         */
         function shuffleStickers() {
             if (state.activeStickers.length === 0) {
                 showToast('أضف استيكرز أولاً لتوزيعها!');
@@ -2918,7 +2545,6 @@
         // 7. [رسم الاستيكرز التفاعلية والتحكم في السحب والتدوير والتبديل]
         // =========================================================================
 
-        /* حساب معامل التكبير الفعلي للجهاز المعروض حالياً */
         function getEffectiveDeviceScale() {
             const trScale = (state.sceneTransforms && state.sceneTransforms.laptop) ? state.sceneTransforms.laptop.scale : 1;
             const lidRect = lidEl ? lidEl.getBoundingClientRect() : null;
@@ -2929,9 +2555,6 @@
             return trScale || 1;
         }
 
-        /**
-         * إعادة رسم جميع الاستيكرز النشطة فوق سطح الجهاز بالأبعاد والمواقع والزوايا المحدثة
-         */
         function renderStickers() {
             if (!stickersLayerEl) return;
             const marqueeBox = document.getElementById('marqueeSelectionBox');
@@ -2962,7 +2585,6 @@
                 el.style.height = `${hPx}px`;
                 el.style.transform = `translate3d(${xPx}px, ${yPx}px, 0) rotate(${st.rotation || 0}deg)`;
 
-                // عرض الصورة أو الـ SVG باستخدام الدالة الذكية الموحدة
                 el.innerHTML = buildStickerMediaHtml(
                     st.svg,
                     st.name,
@@ -2979,7 +2601,6 @@
             updateMultiSelectToolbar();
         }
 
-        /* إحضار الاستيكر المحدد أو المسحوب إلى المقدمة فوق باقي الاستيكرز */
         function bringStickerToFront(st) {
             state.maxZIndex++;
             st.zIndex = state.maxZIndex;
@@ -2990,7 +2611,6 @@
             }
         }
 
-        /* تفعيل أو إلغاء وضع تبديل الأماكن بين استيكرين */
         function toggleSwapMode() {
             if (!state.selectedStickerId) return;
             if (state.activeStickers.length < 2) {
@@ -3009,7 +2629,6 @@
             renderStickers();
         }
 
-        /* تنفيذ عملية تبديل إحداثيات المركز بين الاستيكرين */
         function performStickerSwap(uidA, uidB) {
             const stA = state.activeStickers.find(s => s.uid === uidA);
             const stB = state.activeStickers.find(s => s.uid === uidB);
@@ -3036,9 +2655,6 @@
             showToast('تم تبديل مكان الاستيكرين بنجاح! ⇄');
         }
 
-        /**
-         * ربط أحداث السحب والإفلات (Pointer Drag) بكل استيكر سواء منفرداً أو ضمن مجموعة
-         */
         function setupStickerDrag(el, st) {
             el.addEventListener('pointerdown', (e) => {
                 if (state.isSceneEditMode) return;
@@ -3055,7 +2671,6 @@
 
                 const isPartOfGroup = state.multiSelectedIds.includes(st.uid) && state.multiSelectedIds.length > 1;
 
-                // تحريك مجموعة الاستيكرز المحددة معاً
                 if (isPartOfGroup) {
                     const startX = e.clientX;
                     const startY = e.clientY;
@@ -3102,7 +2717,6 @@
                     return;
                 }
 
-                // تحريك استيكر واحد منفرد
                 clearMultiSelection();
                 bringStickerToFront(st);
                 selectSticker(st.uid);
@@ -3142,7 +2756,6 @@
             });
         }
 
-        /* تحديد استيكر وإظهار شريط الأدوات العائم فوقه */
         function selectSticker(uid) {
             state.selectedStickerId = uid;
             document.querySelectorAll('.sticker-item').forEach(el => {
@@ -3151,7 +2764,6 @@
             updateFloatingGizmo();
         }
 
-        /* إلغاء تحديد الاستيكر وإخفاء شريط الأدوات العائم */
         function deselectSticker() {
             state.selectedStickerId = null;
             state.swapSourceId = null;
@@ -3161,7 +2773,6 @@
             if (floatingGizmoEl) floatingGizmoEl.classList.add('hidden');
         }
 
-        /* تحديث موقع شريط الأدوات العائم ليتبع الاستيكر المحدد بدقة */
         function updateFloatingGizmo() {
             if (!floatingGizmoEl || !workspaceEl || !lidEl) return;
             const st = state.activeStickers.find(s => s.uid === state.selectedStickerId);
@@ -3191,7 +2802,6 @@
             }
         }
 
-        /* إعادة زاوية تدوير الاستيكر المحدد إلى 0 درجة */
         function resetSelectedStickerRotation() {
             const st = state.activeStickers.find(s => s.uid === state.selectedStickerId);
             if (!st) return;
@@ -3202,7 +2812,6 @@
             showToast('تم إرجاع الاستيكر لوضعه المستقيم (0°) ↺');
         }
 
-        /* تفعيل التدوير الحر 360 درجة عند سحب أيقونة التدوير في الشريط العائم */
         const rotateBtn = document.getElementById('gizmoRotateBtn');
         if (rotateBtn) {
             rotateBtn.addEventListener('pointerdown', (e) => {
@@ -3238,7 +2847,6 @@
 
                     let displayRot = Math.round(currentRot);
                     const normalized = ((displayRot % 360) + 360) % 360;
-                    // جذب مغناطيسي ناعم للزوايا الأساسية (0, 90, 180, 270)
                     for (const snap of [0, 90, 180, 270, 360]) {
                         if (Math.abs(normalized - snap) <= 3) {
                             displayRot = snap === 360 ? 0 : snap;
@@ -3274,7 +2882,6 @@
             const marqueeBox = document.getElementById('marqueeSelectionBox');
             const canvas = document.getElementById('freehandPathCanvas');
 
-            /* السحب بالماوس على خلفية الجهاز لرسم مربع تحديد متعدد */
             stickersLayerEl.addEventListener('pointerdown', (e) => {
                 if (state.isSceneEditMode) return;
                 if (state.multiSelectedIds.length > 0 && state.multiActionMode === 'draw') return;
@@ -3351,7 +2958,6 @@
                 window.addEventListener('pointerup', onUp);
             });
 
-            /* الرسم الحر بالماوس على الكانفاس لرص الاستيكرز المحددة على طول المسار */
             let isDrawing = false;
             let drawnPoints = [];
 
@@ -3408,7 +3014,6 @@
             });
         }
 
-        /* حساب المسافات التراكمية للنقاط على المسار المرسوم */
         function computePathCumulativeLengths(points) {
             const cumLengths = [0];
             let totalLen = 0;
@@ -3419,7 +3024,6 @@
             return { cumLengths, totalLen };
         }
 
-        /* استخراج نقطة وزاوية ميل المسار عند مسافة معينة */
         function samplePointOnPath(points, cumLengths, targetDist) {
             for (let i = 1; i < cumLengths.length; i++) {
                 if (cumLengths[i] >= targetDist) {
@@ -3438,9 +3042,6 @@
             return { x: last.x, y: last.y, angleDeg: 0 };
         }
 
-        /**
-         * توزيع الاستيكرز المحددة على طول الخط أو الدائرة التي رسمها المستخدم بالماوس
-         */
         function arrangeSelectedAlongPath(points) {
             const selectedItems = state.activeStickers.filter(s => state.multiSelectedIds.includes(s.uid));
             if (selectedItems.length === 0 || points.length < 2) return;
@@ -3484,7 +3085,6 @@
             showToast(`تم رصّ ${n} استيكر بمسافة فاصلة ${gapPx}px! ✨`);
         }
 
-        /* تحديث المسافة بين الاستيكرز حياً عند تحريك شريط الـ Gap */
         function handlePathGapChange(val) {
             state.pathGapPx = Number(val);
             const badge = document.getElementById('pathGapValueBadge');
@@ -3494,7 +3094,6 @@
             }
         }
 
-        /* التبديل بين وضع تحريك المجموعة ووضع رسم المسار الحر */
         function setMultiActionMode(mode) {
             state.multiActionMode = mode;
             SoundFX.playClick(680);
@@ -3524,7 +3123,6 @@
             }
         }
 
-        /* حذف جميع الاستيكرز المحددة كمجموعة */
         function deleteMultiSelectedStickers() {
             if (state.multiSelectedIds.length === 0) return;
             const count = state.multiSelectedIds.length;
@@ -3536,7 +3134,6 @@
             showToast(`تم حذف ${count} استيكر من المجموعة 🗑️`);
         }
 
-        /* إلغاء التحديد المتعدد وإخفاء شريطه العائم */
         function clearMultiSelection() {
             state.multiSelectedIds = [];
             state.multiActionMode = 'move';
@@ -3553,7 +3150,6 @@
             document.querySelectorAll('.sticker-item').forEach(el => el.classList.remove('sticker-multi-selected'));
         }
 
-        /* تحديث موقع شريط أدوات التحديد المتعدد أعلى منتصف الجهاز */
         function updateMultiSelectToolbar() {
             const toolbar = document.getElementById('multiSelectToolbar');
             const badge = document.getElementById('multiSelectCountBadge');
@@ -3576,7 +3172,6 @@
             toolbar.classList.remove('hidden');
         }
 
-        /* النقر في أي مكان فارغ في المسرح يلغي التحديد الحالي */
         workspaceEl.addEventListener('pointerdown', (e) => {
             if (e.target === workspaceEl || e.target.id === 'studioSceneSvg') {
                 deselectSticker();
@@ -3584,7 +3179,6 @@
             }
         });
 
-        /* حذف الاستيكر الفردي المحدد */
         function deleteSelectedSticker() {
             if (!state.selectedStickerId) return;
             state.activeStickers = state.activeStickers.filter(s => s.uid !== state.selectedStickerId);
@@ -3595,7 +3189,6 @@
             showToast('تم حذف الاستيكر');
         }
 
-        /* دعم اختصارات لوحة المفاتيح: Delete للحذف و Escape لإلغاء التحديد */
         window.addEventListener('keydown', (e) => {
             if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
             if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -3616,7 +3209,6 @@
         // 9. [الرف الخشبي العلوي لركن الاستيكرز مؤقتاً - Wooden Shelf]
         // =========================================================================
 
-        /* نقل الاستيكر المحدد حالياً إلى الرف الخشبي العلوي */
         function moveSelectedToShelf() {
             const idx = state.activeStickers.findIndex(s => s.uid === state.selectedStickerId);
             if (idx === -1) return;
@@ -3630,7 +3222,6 @@
             showToast('تم ركن الاستيكر على الرف الخشبي');
         }
 
-        /* إعادة استيكر من الرف الخشبي إلى سطح الجهاز الحالي */
         function restoreFromShelf(uid) {
             const idx = state.shelfStickers.findIndex(s => s.uid === uid);
             if (idx === -1) return;
@@ -3653,9 +3244,6 @@
             renderShelf();
         }
 
-        /**
-         * رسم محتويات الرف الخشبي العلوي وتحديث عدّاد الاستيكرز المركونة
-         */
         function renderShelf() {
             const list = document.getElementById('stickerShelfList');
             const badge = document.getElementById('shelfCountBadge');
@@ -3668,7 +3256,6 @@
             }
 
             list.innerHTML = state.shelfStickers.map(st => {
-                // استخدام الدالة الذكية لعرض الصورة داخل الرف الخشبي
                 const preview = buildStickerMediaHtml(
                     st.svg,
                     st.name,
@@ -3688,9 +3275,6 @@
         // 10. [رفع وقراءة ملفات PDF والصور وتفريغ عناصرها تلقائياً - File Importer]
         // =========================================================================
 
-        /**
-         * معالجة الملف المرفوع من المستخدم (سواء كان PDF أو صورة PNG/JPG/WebP/SVG)
-         */
         async function handleFileUpload(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -3730,16 +3314,12 @@
             }
         }
 
-        /**
-         * قراءة ملف PDF وتحويل صفحته الأولى إلى صورة عالية الدقة مع استخراج المقاس الحقيقي بالسنتيمتر
-         */
         async function extractFromPdfFile(file, importMode) {
             const arrayBuffer = await file.arrayBuffer();
             const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
             const page = await pdf.getPage(1);
             const unscaledViewport = page.getViewport({ scale: 1 });
 
-            // تحويل نقاط PDF (72 نقطة = 1 بوصة = 2.54 سم) إلى سنتيمتر حقيقي
             const pageWidthCm = +(unscaledViewport.width * 2.54 / 72).toFixed(2);
             const pageHeightCm = +(unscaledViewport.height * 2.54 / 72).toFixed(2);
 
@@ -3768,9 +3348,6 @@
             return sliceCanvasComponents(canvas, pageWidthCm, pageHeightCm, file.name);
         }
 
-        /**
-         * قراءة ملف صورة (PNG / JPG / SVG) وتفريغه إلى استيكرز منفصلة أو قطعة واحدة
-         */
         function extractFromImageFile(file, importMode) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
@@ -3810,9 +3387,6 @@
             });
         }
 
-        /**
-         * خوارزمية ذكية لتفريغ الشيت المرفوع وفصل كل استيكر مستقل بناءً على الشفافية أو الخلفية البيضاء
-         */
         function sliceCanvasComponents(canvas, totalWidthCm, totalHeightCm, baseName) {
             const w = canvas.width;
             const h = canvas.height;
@@ -3926,7 +3500,6 @@
         // 11. [وضع تحريك وتكبير عناصر الغرفة 3D - Scene Edit Mode]
         // =========================================================================
 
-        /* تفعيل أو إيقاف وضع تحريك وتكبير/تصغير عناصر الغرفة والمكتب */
         function toggleSceneEditMode() {
             state.isSceneEditMode = !state.isSceneEditMode;
             SoundFX.playToggle(state.isSceneEditMode);
@@ -3953,7 +3526,6 @@
             }
         }
 
-        /* إعادة جميع عناصر الغرفة والجهاز إلى مواقعها وأحجامها الأصلية */
         function resetScenePositions() {
             Object.keys(state.sceneTransforms).forEach(k => {
                 state.sceneTransforms[k] = { x: 0, y: 0, scale: DEFAULT_SCENE_SCALES[k] || 1.0, deleted: false };
@@ -3962,89 +3534,127 @@
             assemblyEl.style.transform = `translate3d(0px, 0px, 0) scale(${DEFAULT_SCENE_SCALES.laptop})`;
             fitSceneElementsToViewport();
             state.selectedSceneElement = null;
-            const elemToolbar = document.getElementById('sceneElementToolbar');
-            if (elemToolbar) elemToolbar.classList.add('hidden');
+            document.getElementById('sceneElementToolbar').classList.add('hidden');
             document.querySelectorAll('.scene-selected-item').forEach(el => el.classList.remove('scene-selected-item'));
-            SoundFX.playClick(540);
-            showToast('تمت إعادة ضبط مواقع وأحجام المشهد بالكامل');
+            SoundFX.playClick(680);
+            showToast('تمت إعادة ضبط مواقع وأحجام جميع عناصر المشهد');
         }
 
-        /* تحديد عنصر من الغرفة لإظهار شريط التكبير/التصغير/الحذف الخاص به */
-        function selectSceneElement(key, el, labelName) {
-            state.selectedSceneElement = { key, el, label: labelName };
-            document.querySelectorAll('.scene-selected-item').forEach(item => item.classList.remove('scene-selected-item'));
-            el.classList.add('scene-selected-item');
+        function selectSceneElement(key, label, domEl) {
+            state.selectedSceneElement = { key, label, domEl };
+            document.querySelectorAll('.scene-selected-item').forEach(el => el.classList.remove('scene-selected-item'));
+            if (domEl) domEl.classList.add('scene-selected-item');
 
             const toolbar = document.getElementById('sceneElementToolbar');
             const nameSpan = document.getElementById('sceneSelectedName');
             const scaleBadge = document.getElementById('sceneSelectedScaleBadge');
-            if (!toolbar) return;
-
-            const tr = state.sceneTransforms[key] || { x: 0, y: 0, scale: 1 };
-            nameSpan.textContent = labelName;
-            scaleBadge.textContent = `${Math.round(tr.scale * 100)}%`;
-
-            const rect = el.getBoundingClientRect();
-            const topPos = Math.max(115, Math.min(window.innerHeight - 60, rect.top - 42));
-            const leftPos = Math.max(120, Math.min(window.innerWidth - 120, rect.left + rect.width / 2));
-
-            toolbar.style.top = `${topPos}px`;
-            toolbar.style.left = `${leftPos}px`;
-            toolbar.style.transform = 'translateX(-50%)';
-            toolbar.classList.remove('hidden');
+            const tr = state.sceneTransforms[key];
+            if (toolbar && nameSpan && scaleBadge && tr) {
+                nameSpan.textContent = label;
+                scaleBadge.textContent = `${Math.round(tr.scale * 100)}%`;
+                const rect = domEl.getBoundingClientRect();
+                toolbar.style.left = `${Math.max(16, Math.min(window.innerWidth - 250, rect.left + rect.width / 2 - 110))}px`;
+                toolbar.style.top = `${Math.max(66, rect.top - 44)}px`;
+                toolbar.classList.remove('hidden');
+            }
         }
 
-        /* تكبير أو تصغير عنصر الغرفة المحدد */
         function scaleSelectedSceneElement(delta) {
             if (!state.selectedSceneElement) return;
-            const { key, el, label } = state.selectedSceneElement;
+            const { key, label, domEl } = state.selectedSceneElement;
             const tr = state.sceneTransforms[key];
-            tr.scale = Math.max(0.4, Math.min(2.2, +(tr.scale + delta).toFixed(2)));
-            SoundFX.playClick(delta > 0 ? 720 : 520);
+            if (!tr) return;
 
+            tr.scale = Math.max(0.4, Math.min(2.2, +(tr.scale + delta).toFixed(2)));
+            SoundFX.playClick(delta > 0 ? 740 : 540);
             if (key === 'laptop') {
-                el.style.transform = `translate3d(${tr.x}px, ${tr.y}px, 0) scale(${tr.scale})`;
+                assemblyEl.style.transform = `translate3d(${tr.x}px, ${tr.y}px, 0) scale(${tr.scale})`;
             } else {
                 fitSceneElementsToViewport();
             }
-            selectSceneElement(key, el, label);
+            selectSceneElement(key, label, domEl);
         }
 
-        /* حذف أو إخفاء عنصر الغرفة المحدد من المشهد */
         function deleteSelectedSceneElement() {
             if (!state.selectedSceneElement) return;
-            const { key, el, label } = state.selectedSceneElement;
-            state.sceneTransforms[key].deleted = true;
-            el.style.display = 'none';
+            const { key, label, domEl } = state.selectedSceneElement;
+            const tr = state.sceneTransforms[key];
+            if (!tr) return;
+
+            tr.deleted = true;
+            if (domEl) domEl.style.display = 'none';
             state.selectedSceneElement = null;
-            const toolbar = document.getElementById('sceneElementToolbar');
-            if (toolbar) toolbar.classList.add('hidden');
+            document.getElementById('sceneElementToolbar').classList.add('hidden');
             SoundFX.playDelete();
-            showToast(`تم حذف "${label}" من المشهد`);
+            showToast(`تم حذف "${label}" (اضغط إعادة ضبط الكل لاسترجاعه)`);
         }
 
-        /* تهيئة أحداث السحب لجميع عناصر الغرفة SVG بالإضافة إلى الجهاز */
         function initSceneDraggables() {
-            const props = document.querySelectorAll('#studioSceneSvg .scene-draggable');
-            props.forEach(g => {
+            const shelfEl = document.getElementById('woodenStickerShelf');
+
+            const getMinAllowedTop = () => {
+                if (!shelfEl) return 60;
+                const sRect = shelfEl.getBoundingClientRect();
+                return sRect.bottom + 14;
+            };
+
+            assemblyEl.addEventListener('pointerdown', (e) => {
+                if (!state.isSceneEditMode) return;
+                e.stopPropagation();
+                selectSceneElement('laptop', 'الجهاز', assemblyEl);
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const tr = state.sceneTransforms.laptop;
+                const origX = tr.x;
+                const origY = tr.y;
+
+                const onMove = (ev) => {
+                    tr.x = origX + (ev.clientX - startX);
+                    tr.y = origY + (ev.clientY - startY);
+                    assemblyEl.style.transform = `translate3d(${tr.x}px, ${tr.y}px, 0) scale(${tr.scale})`;
+
+                    const minTop = getMinAllowedTop();
+                    const aRect = assemblyEl.getBoundingClientRect();
+                    if (aRect.top < minTop) {
+                        tr.y += (minTop - aRect.top);
+                        assemblyEl.style.transform = `translate3d(${tr.x}px, ${tr.y}px, 0) scale(${tr.scale})`;
+                    }
+                    selectSceneElement('laptop', 'الجهاز', assemblyEl);
+                };
+                const onUp = () => {
+                    window.removeEventListener('pointermove', onMove);
+                    window.removeEventListener('pointerup', onUp);
+                };
+                window.addEventListener('pointermove', onMove);
+                window.addEventListener('pointerup', onUp);
+            });
+
+            document.querySelectorAll('#studioSceneSvg .scene-draggable').forEach(g => {
                 const key = g.dataset.propKey;
-                const label = g.dataset.label || 'عنصر الغرفة';
+                const label = g.dataset.label || 'عنصر';
 
                 g.addEventListener('pointerdown', (e) => {
                     if (!state.isSceneEditMode) return;
                     e.stopPropagation();
-                    selectSceneElement(key, g, label);
-
+                    selectSceneElement(key, label, g);
                     const startX = e.clientX;
                     const startY = e.clientY;
-                    const origX = state.sceneTransforms[key].x;
-                    const origY = state.sceneTransforms[key].y;
+                    const tr = state.sceneTransforms[key];
+                    const origX = tr.x;
+                    const origY = tr.y;
 
                     const onMove = (ev) => {
-                        state.sceneTransforms[key].x = origX + (ev.clientX - startX);
-                        state.sceneTransforms[key].y = origY + (ev.clientY - startY);
+                        tr.x = origX + (ev.clientX - startX) * 1.3;
+                        tr.y = origY + (ev.clientY - startY) * 1.3;
                         fitSceneElementsToViewport();
-                        selectSceneElement(key, g, label);
+
+                        const minTop = getMinAllowedTop();
+                        const gRect = g.getBoundingClientRect();
+                        if (gRect.top < minTop) {
+                            tr.y += (minTop - gRect.top) * 1.3;
+                            fitSceneElementsToViewport();
+                        }
+                        selectSceneElement(key, label, g);
                     };
                     const onUp = () => {
                         window.removeEventListener('pointermove', onMove);
@@ -4054,188 +3664,369 @@
                     window.addEventListener('pointerup', onUp);
                 });
             });
-
-            // إمكانية تحريك الجهاز نفسه في وضع تعديل المشهد
-            assemblyEl.addEventListener('pointerdown', (e) => {
-                if (!state.isSceneEditMode) return;
-                e.stopPropagation();
-                selectSceneElement('laptop', assemblyEl, 'الجهاز');
-
-                const startX = e.clientX;
-                const startY = e.clientY;
-                const origX = state.sceneTransforms.laptop.x;
-                const origY = state.sceneTransforms.laptop.y;
-
-                const onMove = (ev) => {
-                    const tr = state.sceneTransforms.laptop;
-                    const shelfEl = document.getElementById('woodenStickerShelf');
-                    const shelfBottom = shelfEl ? shelfEl.getBoundingClientRect().bottom : 96;
-                    const minAllowedTop = shelfBottom + 10;
-
-                    let nextX = origX + (ev.clientX - startX);
-                    let nextY = origY + (ev.clientY - startY);
-
-                    assemblyEl.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) scale(${tr.scale})`;
-                    const currentRect = assemblyEl.getBoundingClientRect();
-                    if (currentRect.top < minAllowedTop) {
-                        nextY += (minAllowedTop - currentRect.top);
-                        assemblyEl.style.transform = `translate3d(${nextX}px, ${nextY}px, 0) scale(${tr.scale})`;
-                    }
-
-                    tr.x = nextX;
-                    tr.y = nextY;
-                    selectSceneElement('laptop', assemblyEl, 'الجهاز');
-                };
-                const onUp = () => {
-                    window.removeEventListener('pointermove', onMove);
-                    window.removeEventListener('pointerup', onUp);
-                };
-                window.addEventListener('pointermove', onMove);
-                window.addEventListener('pointerup', onUp);
-            });
         }
 
         // =========================================================================
-        // 12. [تصدير وحفظ التصميم النهائي كصورة PNG - Snapshot Export]
+        // 12. [تصدير وحفظ صورة المشهد بالكامل بدون الـ UI - Export Snapshot]
+        // (تم إصلاح المشكلة: الآن يحفظ الغرفة والمكتب والجهاز والاستيكرز بدقة عالية)
         // =========================================================================
 
         /**
-         * تصدير معاينة الجهاز والاستيكرز الموزعة عليه كصورة PNG عالية الدقة لتنزيلها أو إرسالها للطباعة
+         * دالة مساعدة لتحويل الصور الخارجية داخل الاستيكرز إلى DataURL قبل التصوير
+         * لضمان ظهورها دائماً في الصورة المحفوظة بدون حظر CORS أو خلفية سوداء
          */
-        async function exportSnapshot() {
-            deselectSticker();
-            clearMultiSelection();
-            SoundFX.playClick(740);
-            showToast('جاري تجهيز صورة التصميم...');
-
+        async function convertImgElementToDataUrl(imgEl) {
+            const src = imgEl.getAttribute('src') || '';
+            if (!src || src.startsWith('data:')) return src;
             try {
-                const exportCanvas = document.createElement('canvas');
-                const scaleFactor = 3;
-                const w = lidEl.offsetWidth * scaleFactor;
-                const h = lidEl.offsetHeight * scaleFactor;
-                exportCanvas.width = w;
-                exportCanvas.height = h;
-                const ctx = exportCanvas.getContext('2d');
-
-                const bgStyle = getComputedStyle(lidEl).backgroundColor || '#4b5563';
-                ctx.fillStyle = bgStyle;
-                ctx.beginPath();
-                ctx.roundRect(0, 0, w, h, 24 * scaleFactor);
-                ctx.fill();
-
-                for (const st of state.activeStickers) {
-                    const sx = st.xCm * state.pxPerCm * scaleFactor;
-                    const sy = st.yCm * state.pxPerCm * scaleFactor;
-                    const sw = st.wCm * state.pxPerCm * scaleFactor;
-                    const sh = st.hCm * state.pxPerCm * scaleFactor;
-
-                    const imgSrc = isImageSourcePath(st.svg)
-                        ? (st.svg.trim().startsWith('data:') ? st.svg.trim() : encodeURI(st.svg.trim()))
-                        : 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(st.svg);
-
-                    await new Promise((res) => {
-                        const sImg = new Image();
-                        if (imgSrc.startsWith('http://') || imgSrc.startsWith('https://')) {
-                            sImg.crossOrigin = 'anonymous';
-                        }
-                        sImg.onload = () => {
-                            ctx.save();
-                            ctx.translate(sx + sw / 2, sy + sh / 2);
-                            ctx.rotate(((st.rotation || 0) * Math.PI) / 180);
-                            ctx.drawImage(sImg, -sw / 2, -sh / 2, sw, sh);
-                            ctx.restore();
-                            res();
-                        };
-                        sImg.onerror = res;
-                        sImg.src = imgSrc;
-                    });
-                }
-
-                const link = document.createElement('a');
-                link.download = `StickerLab_${state.currentDevice.id}_${Date.now()}.png`;
-                link.href = exportCanvas.toDataURL('image/png');
-                link.click();
-                SoundFX.playSuccess();
-                showToast('تم حفظ صورة التصميم بنجاح! 🎉');
-            } catch (err) {
-                console.error(err);
-                showToast('تعذر تصدير الصورة');
+                const resp = await fetch(src, { mode: 'cors' });
+                if (!resp.ok) return src;
+                const blob = await resp.blob();
+                return await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result || src);
+                    reader.onerror = () => resolve(src);
+                    reader.readAsDataURL(blob);
+                });
+            } catch (_) {
+                return src;
             }
         }
 
+        /**
+         * التقاط وتنزيل صورة PNG للمشهد بالكامل (الغرفة + المكتب + الجهاز + الاستيكرز)
+         * مع إخفاء جميع أزرار وأشرطة الواجهة (UI) تلقائياً
+         */
+       async function exportSnapshot() {
+            deselectSticker();
+            clearMultiSelection();
+            showToast('جاري التقاط صورة المشهد بالكامل بدقة 1:1...');
+            await new Promise(r => setTimeout(r, 150));
+
+            try {
+                const wsRect = workspaceEl.getBoundingClientRect();
+                const exportW = Math.round(wsRect.width);
+                const exportH = Math.round(wsRect.height);
+
+                const outCanvas = document.createElement('canvas');
+                const scaleFactor = 2;
+                outCanvas.width = exportW * scaleFactor;
+                outCanvas.height = exportH * scaleFactor;
+                const ctx = outCanvas.getContext('2d');
+                ctx.scale(scaleFactor, scaleFactor);
+
+                const bgGrad = ctx.createLinearGradient(0, 0, 0, exportH);
+                if (state.theme === 'light') {
+                    bgGrad.addColorStop(0, '#e3f0fe');
+                    bgGrad.addColorStop(0.55, '#8bcdf9');
+                    bgGrad.addColorStop(1, '#fef3c7');
+                } else {
+                    bgGrad.addColorStop(0, '#1e1b4b');
+                    bgGrad.addColorStop(0.55, '#312e81');
+                    bgGrad.addColorStop(1, '#1e1b4b');
+                }
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, exportW, exportH);
+
+                const svgEl = document.getElementById('studioSceneSvg');
+                const clonedSvg = svgEl.cloneNode(true);
+                clonedSvg.setAttribute('width', exportW);
+                clonedSvg.setAttribute('height', exportH);
+                clonedSvg.setAttribute('viewBox', '0 0 1440 900');
+                clonedSvg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+
+                clonedSvg.querySelectorAll('.day-only').forEach(el => {
+                    el.style.opacity = state.theme === 'light' ? '1' : '0';
+                });
+                clonedSvg.querySelectorAll('.night-only').forEach(el => {
+                    el.style.opacity = state.theme === 'dark' ? '1' : '0';
+                });
+
+                fitSceneElementsToViewport();
+                Object.keys(state.sceneTransforms).forEach(key => {
+                    if (key === 'laptop') return;
+                    const tr = state.sceneTransforms[key];
+                    const autoLayout = state.autoSceneLayout[key];
+                    const g = clonedSvg.querySelector(`[data-prop-key="${key}"]`);
+                    if (g) {
+                        if (tr.deleted) {
+                            g.setAttribute('display', 'none');
+                            g.style.display = 'none';
+                        } else if (autoLayout) {
+                            g.setAttribute('transform', `translate(${autoLayout.x.toFixed(1)}, ${autoLayout.y.toFixed(1)}) scale(${autoLayout.scale})`);
+                        }
+                    }
+                });
+
+                const svgString = new XMLSerializer().serializeToString(clonedSvg);
+                const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+                const svgUrl = URL.createObjectURL(svgBlob);
+
+                await new Promise((resolve) => {
+                    const svgImg = new Image();
+                    svgImg.onload = () => {
+                        ctx.drawImage(svgImg, 0, 0, exportW, exportH);
+                        URL.revokeObjectURL(svgUrl);
+                        resolve();
+                    };
+                    svgImg.onerror = () => {
+                        URL.revokeObjectURL(svgUrl);
+                        resolve();
+                    };
+                    svgImg.src = svgUrl;
+                });
+
+                if (!state.sceneTransforms.laptop.deleted) {
+                    const lidRect = lidEl.getBoundingClientRect();
+                    const relX = lidRect.left - wsRect.left;
+                    const relY = lidRect.top - wsRect.top;
+                    const targetW = lidRect.width;
+                    const targetH = lidRect.height;
+                    const effScale = getEffectiveDeviceScale();
+                    const exportPxPerCm = state.pxPerCm * effScale;
+                    const radiusPx = (parseFloat(state.currentDevice.radius) || 16) * effScale;
+
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+                    ctx.shadowBlur = 28 * effScale;
+                    ctx.shadowOffsetY = 14 * effScale;
+
+                    ctx.beginPath();
+                    if (ctx.roundRect) {
+                        ctx.roundRect(relX, relY, targetW, targetH, radiusPx);
+                    } else {
+                        ctx.rect(relX, relY, targetW, targetH);
+                    }
+                    ctx.closePath();
+
+                    const finishColors = {
+                        'space-gray': ['#525b68', '#1f2937'],
+                        'silver': ['#f8fafc', '#94a3b8'],
+                        'midnight': ['#1e293b', '#020617'],
+                        'space-black': ['#27272a', '#09090b'],
+                        'starlight': ['#fef3c7', '#cbb89d'],
+                        'rose-gold': ['#fecdd3', '#b56576'],
+                        'sky-blue': ['#bae6fd', '#0369a1'],
+                        'sage-green': ['#5eed90', '#15803d'],
+                        'deep-purple': ['#bdb1f1', '#3b0764'],
+                        'coral': ['#f78400', '#9a3412']
+                    };
+                    const [c1, c2] = finishColors[state.currentFinish.id] || ['#525b68', '#1f2937'];
+                    const devGrad = ctx.createLinearGradient(relX, relY, relX + targetW, relY + targetH);
+                    devGrad.addColorStop(0, c1);
+                    devGrad.addColorStop(1, c2);
+                    ctx.fillStyle = devGrad;
+                    ctx.fill();
+
+                    ctx.shadowColor = 'transparent';
+                    ctx.clip();
+
+                    const customLogo = (APP_CONFIG.customBrandLogoSvg || '').trim();
+                    if (customLogo) {
+                        const logoBlob = new Blob([customLogo], { type: 'image/svg+xml;charset=utf-8' });
+                        const logoUrl = URL.createObjectURL(logoBlob);
+                        const logoSize = 64 * effScale;
+                        await new Promise((resolve) => {
+                            const lImg = new Image();
+                            lImg.onload = () => {
+                                ctx.save();
+                                ctx.globalAlpha = 0.35;
+                                ctx.drawImage(lImg, relX + targetW / 2 - logoSize / 2, relY + targetH / 2 - logoSize / 2, logoSize, logoSize);
+                                ctx.restore();
+                                URL.revokeObjectURL(logoUrl);
+                                resolve();
+                            };
+                            lImg.onerror = () => {
+                                URL.revokeObjectURL(logoUrl);
+                                resolve();
+                            };
+                            lImg.src = logoUrl;
+                        });
+                    }
+
+                    const camBox = getForbiddenCameraBoxCm();
+                    if (camBox) {
+                        const cx = relX + camBox.x * exportPxPerCm;
+                        const cy = relY + camBox.y * exportPxPerCm;
+                        const cw = camBox.w * exportPxPerCm;
+                        const ch = camBox.h * exportPxPerCm;
+                        const isAndroid = state.currentDevice.category === 'mobile' &&
+                            state.currentDevice.phoneType !== 'iphone' &&
+                            !(state.currentDevice.name && state.currentDevice.name.toLowerCase().includes('iphone'));
+                        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+                        ctx.beginPath();
+                        if (ctx.roundRect) ctx.roundRect(cx, cy, cw, ch, isAndroid ? Math.min(cw, ch) / 2 : 12 * effScale);
+                        else ctx.rect(cx, cy, cw, ch);
+                        ctx.fill();
+                    }
+
+                   const sortedStickers = [...state.activeStickers].sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+                    for (const st of sortedStickers) {
+                        const sW = st.wCm * exportPxPerCm;
+                        const sH = st.hCm * exportPxPerCm;
+                        const sX = relX + st.xCm * exportPxPerCm;
+                        const sY = relY + st.yCm * exportPxPerCm;
+
+                        let imgSrc = st.svg.trim();
+                        let revokeNeeded = false;
+                        if (isImageSourcePath(imgSrc)) {
+                            imgSrc = imgSrc.startsWith('data:') ? imgSrc : encodeURI(imgSrc);
+                        } else {
+                            const blob = new Blob([imgSrc], { type: 'image/svg+xml;charset=utf-8' });
+                            imgSrc = URL.createObjectURL(blob);
+                            revokeNeeded = true;
+                        }
+
+                        await new Promise((resolve) => {
+                            const sImg = new Image();
+                            if (imgSrc.startsWith('http')) {
+                                sImg.crossOrigin = 'anonymous';
+                            }
+                            sImg.onload = () => {
+                                ctx.save();
+                                ctx.translate(sX + sW / 2, sY + sH / 2);
+                                ctx.rotate(((st.rotation || 0) * Math.PI) / 180);
+                                ctx.shadowColor = 'rgba(0,0,0,0.35)';
+                                ctx.shadowBlur = 4 * effScale;
+                                ctx.shadowOffsetY = 2 * effScale;
+
+                                const natW = sImg.naturalWidth || sW;
+                                const natH = sImg.naturalHeight || sH;
+                                const ratio = Math.min(sW / natW, sH / natH);
+                                const drawW = natW * ratio;
+                                const drawH = natH * ratio;
+
+                                ctx.drawImage(sImg, -drawW / 2, -drawH / 2, drawW, drawH);
+                                ctx.restore();
+                                if (revokeNeeded) URL.revokeObjectURL(imgSrc);
+                                resolve();
+                            };
+                            sImg.onerror = () => {
+                                if (revokeNeeded) URL.revokeObjectURL(imgSrc);
+                                resolve();
+                            };
+                            sImg.src = imgSrc;
+                        });
+                    }
+
+                    ctx.restore();
+
+                    const hingeEl = document.getElementById('laptopHinge');
+                    if (hingeEl && state.currentDevice.category !== 'ipad' && state.currentDevice.category !== 'mobile') {
+                        const hingeRect = hingeEl.getBoundingClientRect();
+                        ctx.fillStyle = '#1e293b';
+                        ctx.fillRect(hingeRect.left - wsRect.left, hingeRect.top - wsRect.top, hingeRect.width, hingeRect.height);
+                    }
+                }
+
+                const link = document.createElement('a');
+                link.download = `StickerLab-Scene-${state.currentDevice.name.replace(/[^a-zA-Z0-9]/g, '_')}.png`;
+                link.href = outCanvas.toDataURL('image/png');
+                link.click();
+
+                SoundFX.playSuccess();
+                showToast('تم حفظ صورة المشهد بالكامل بمقاسات متطابقة 100%! 📸');
+            } catch (err) {
+                console.error('خطأ أثناء حفظ الصورة:', err);
+                showToast('حدث خطأ أثناء تصدير الصورة، حاول مرة أخرى');
+            }
+
+            
+        }
         // =========================================================================
-        // 13. [سبورة النصائح التفاعلية للمستخدم - Interactive Chalkboard Tips]
+        // 13. [سبورة النصائح التفاعلية للمستخدم - Interactive Tips Chalkboard]
         // =========================================================================
-        const PREVIEW_TIPS = [
-            { title: '1. اختيار مقاس الجهاز', text: 'اختر نوع ومقاس جهازك الفعلي (ماك بوك، لابتوب، آيباد، أو موبايل) أو أدخل أبعاده بالسنتيمتر من القائمة الجانبية أولاً لتضمن مطابقة نسب الاستيكرز 1:1.' },
-            { title: '2. الرف الخشبي العلوي', text: 'إذا كان لديك شيت كبير وتريد توزيعه على أكثر من جهاز (مثلاً لابتوب + موبايل)، اركن الاستيكرز في الرف الخشبي بالأعلى ثم انتقل بالأسهم المثلثة للجهاز الآخر وأنزلها عليه!' },
-            { title: '3. الرسم الحر بالماوس', text: 'اسحب بالماوس على خلفية الجهاز لتحديد مجموعة استيكرز، ثم اضغط على زر "رسم مسار / دائرة" وارسم خطاً أو دائرة ليتم رصّ الاستيكرز عليها بمسافة متساوية!' },
-            { title: '4. تبديل الأماكن ⇄', text: 'اضغط على أي استيكر ثم اختر أيقونة التبادل (⇄) من الشريط العائم واضغط على استيكر آخر لتبديل أماكنهما فوراً.' },
-            { title: '5. المعايرة بالمسطرة', text: 'لمشاهدة الحجم الحقيقي 100% على شاشتك، اضغط Ctrl + (+) أو Ctrl + (-) وقِس عرض الجهاز الظاهر على الشاشة بالمسطرة حتى يطابق الرقم المكتوب بالسنتيمتر.' }
+        const SMART_TIPS = [
+            {
+                title: '1. دقة المقاسات 1:1',
+                body: 'جميع الأبعاد المعروضة هنا حقيقية بالسنتيمتر (cm). عند اختيارك لموديل جهازك أو إدخال مقاسه يدوياً، يتم ضبط مقياس الرسم تلقائياً ليطابق الحجم الفعلي للاستيكر على الجهاز بدقة 100%.'
+            },
+            {
+                title: '2. التحديد المتعدد والرسم الحر',
+                body: 'اسحب بالماوس على أي مساحة فارغة فوق الجهاز لتحديد مجموعة استيكرز دفعة واحدة! بعدها يمكنك تحريك المجموعة معاً أو الضغط على "رسم مسار / دائرة" ورسم أي خط بالماوس ليتم رصّ الاستيكرز عليه تلقائياً.'
+            },
+            {
+                title: '3. الرف الخشبي العلوي',
+                body: 'هل تريد تجربة استيكرز مختلفة أو نقل بعضها من اللابتوب إلى الموبايل أو الآيباد؟ اضغط على أي استيكر ثم اختر أيقونة السهم العلوي (اركن في الرف)، ثم انتقل للجهاز الآخر واضغط على الاستيكر في الرف لتنزيله!'
+            },
+            {
+                title: '4. منع التداخل وحماية الكاميرا',
+                body: 'يقوم النظام تلقائياً بحماية منطقة الكاميرات في الآيباد والموبايل وكذلك شعار المنتصف، ويمنع تداخل الاستيكرز فوق بعضها أثناء التوزيع الهندسي أو العشوائي (ويمكنك تفعيل التداخل الفني متى شئت).'
+            },
+            {
+                title: '5. معايرة الشاشة بالمسطرة',
+                body: 'لرؤية الحجم الطبيعي 100% على شاشتك، أمسك مسطرة حقيقية وضَعها على الشاشة واضغط Ctrl + (+) أو Ctrl + (-) في المتصفح حتى يطابق عرض الجهاز على الشاشة الرقم المكتوب بالأسفل بالسنتيمتر.'
+            }
         ];
 
-        /* فتح أو إغلاق نافذة سبورة النصائح */
         function toggleTipsBoardModal() {
             const modal = document.getElementById('tipsBoardModal');
             if (!modal) return;
             const isHidden = modal.classList.contains('hidden');
-            SoundFX.playClick(isHidden ? 680 : 520);
+            SoundFX.playClick(isHidden ? 660 : 500);
             if (isHidden) {
+                renderTipsButtons();
+                selectSmartTip(0);
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
-                selectTipOnBoard(0);
             } else {
                 modal.classList.add('hidden');
                 modal.classList.remove('flex');
             }
         }
 
-        /* رسم أزرار النصائح داخل السبورة */
-        function renderTipsBoardButtons() {
+        function renderTipsButtons() {
             const container = document.getElementById('tipsBoardButtons');
             if (!container) return;
-            container.innerHTML = PREVIEW_TIPS.map((tip, idx) => `
-                <button type="button" onclick="selectTipOnBoard(${idx})"
-                    class="tip-btn px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-500/40 text-emerald-100 text-xs font-bold transition">
+            container.innerHTML = SMART_TIPS.map((tip, idx) => `
+                <button type="button" onclick="selectSmartTip(${idx})" id="tipBtn_${idx}"
+                    class="px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-500/40 text-emerald-100 text-xs font-bold transition">
                     ${tip.title}
                 </button>
             `).join('');
         }
 
-        /* عرض نص النصيحة المختارة على السبورة */
-        function selectTipOnBoard(idx) {
-            const tip = PREVIEW_TIPS[idx];
+        function selectSmartTip(idx) {
+            const tip = SMART_TIPS[idx];
             if (!tip) return;
+            SoundFX.playClick(620);
             document.getElementById('chalkboardActiveTitle').textContent = tip.title;
-            document.getElementById('chalkboardPrintedText').textContent = tip.text;
+            document.getElementById('chalkboardPrintedText').textContent = tip.body;
+            SMART_TIPS.forEach((_, i) => {
+                const btn = document.getElementById(`tipBtn_${i}`);
+                if (btn) {
+                    btn.className = i === idx
+                        ? 'px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold shadow transition'
+                        : 'px-3 py-1.5 rounded-xl bg-emerald-950/80 hover:bg-emerald-800 border border-emerald-500/40 text-emerald-100 text-xs font-bold transition';
+                }
+            });
         }
 
         // =========================================================================
-        // 14. [نقطة انطلاق التطبيق وتهيئة جميع المكونات - App Initialization]
+        // 🚀 [تشغيل وتهيئة التطبيق عند فتح الصفحة - App Initialization]
         // =========================================================================
         async function initApp() {
             renderCustomBrandLogo();
             renderDeviceModels();
             renderDeviceColors();
+            selectDeviceFinish(state.currentFinish.id);
             updateDirectionalSwitchButtons();
-            renderTipsBoardButtons();
-            initSceneDraggables();
             initMarqueeAndFreehandTools();
+            initSceneDraggables();
+
+            assemblyEl.style.transform = `translate3d(0px, 0px, 0) scale(${DEFAULT_SCENE_SCALES.laptop})`;
             updateScaleAndDimensions();
 
-            // تحميل الشيتات من ملف sheetsdata.json أو sheetsdata.js
             await loadSheetsData();
             renderSheetsGallery();
 
-            // تطبيق أول شيت تلقائياً عند فتح الموقع إذا لم يكن هناك استيكرز
-            if (STICKER_SHEETS.length > 0 && state.activeStickers.length === 0) {
+            if (STICKER_SHEETS.length > 0) {
                 applySheet(STICKER_SHEETS[0], { mode: 'replace' });
             }
 
             showOverlapBanner();
         }
 
-        /* تشغيل التطبيق فور اكتمال تحميل الصفحة */
         window.addEventListener('DOMContentLoaded', initApp);
     </script>
 </body>
