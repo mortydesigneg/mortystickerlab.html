@@ -909,16 +909,17 @@
                 </button>
                 <button type="button" id="multiDrawBtn" onclick="setMultiActionMode('draw')"
                     class="px-2.5 py-1 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
-                    <span>✏️ رسم مسار / دائرة</span>
+                    <span>✏️ رسم مسار </span>
                 </button>
 
-                <button type="button" onclick="moveSelectedToShelf()"
-                    class="p-1.5 rounded-full bg-amber-500/15 hover:bg-amber-500 text-amber-700 hover:text-white transition"
-                    title="اركن في الرف العلوي">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path>
-                    </svg>
-                </button>
+               
+
+                        <button type="button" id="multiDrawBtn" onclick="moveASelectedToShelf()"
+                            class="px-2.5 py-1 rounded-full bg-cyan-600 hover:bg-cyan-500 text-white text-[11px] font-bold flex items-center gap-1 transition">
+                        
+                            <span>اركن علي الرف 🔼</span>
+                        </button>
+
                 <!-- شريط ضبط المسافة بين الاستيكرز عند الرسم الحر -->
                 <div id="pathGapSliderBox"
                     class="hidden items-center gap-1.5 bg-slate-800/90 border border-cyan-500/40 px-2.5 py-0.5 rounded-full">
@@ -3230,6 +3231,25 @@
             showToast('تم ركن الاستيكر على الرف الخشبي');
         }
 
+        function moveASelectedToShelf() 
+            {// 1. في حالة تحديد مجموعة استيكرز
+            if (state.multiSelectedIds.length > 0) {
+                const itemsToMove = state.activeStickers.filter(s => state.multiSelectedIds.includes(s.uid));
+                if (itemsToMove.length === 0) return;
+
+                state.shelfStickers.push(...itemsToMove);
+                state.activeStickers = state.activeStickers.filter(s => !state.multiSelectedIds.includes(s.uid));
+
+                clearMultiSelection();
+                saveCurrentDeviceStickers();
+                SoundFX.playWoodTap();
+                renderStickers();
+                renderShelf();
+                showToast(`تم ركن ${itemsToMove.length} استيكر على الرف الخشبي 🪵`);
+                return;
+            }
+        }
+                
         function restoreFromShelf(uid) {
             const idx = state.shelfStickers.findIndex(s => s.uid === uid);
             if (idx === -1) return;
