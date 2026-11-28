@@ -64,128 +64,118 @@
             ]
         },
         {
-             "id": "stpl-001_copy_51336_1",
-        "title": "منشئ المحتوي",
-        "count": 15,
-        "badge": "جديد",
-        "stickers": [
-                {
-
- {
-                "id": "stpl-001_copy_51336_1_1",
-                "name": "adobe audition",
-                "wCm": 3.91,
-                "hCm": 3.92,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/adobe_audition_1.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_2",
-                "name": "blender",
-                "wCm": 4.01,
-                "hCm": 4.01,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/blender_2.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_3",
-                "name": "davinci resolve",
-                "wCm": 3.97,
-                "hCm": 3.96,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/davinci_resolve_3.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_4",
-                "name": "illustrator",
-                "wCm": 4.26,
-                "hCm": 4.28,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/illustrator_4.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_5",
-                "name": "after effect",
-                "wCm": 4.26,
-                "hCm": 4.26,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/after_effect_5.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_6",
-                "name": "xd",
-                "wCm": 4.06,
-                "hCm": 4.06,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/xd_6.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_7",
-                "name": "lightroom",
-                "wCm": 3.99,
-                "hCm": 4,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/lightroom_7.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_8",
-                "name": "adobe premiere pro",
-                "wCm": 4.11,
-                "hCm": 4.14,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/adobe_premiere_pro_8.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_9",
-                "name": "photoshop",
-                "wCm": 4.11,
-                "hCm": 4.14,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/photoshop_9.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_10",
-                "name": "figma",
-                "wCm": 4.06,
-                "hCm": 4.06,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/figma_10.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_11",
-                "name": "pinteres",
-                "wCm": 3.77,
-                "hCm": 3.87,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/pinteres_11.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_12",
-                "name": "adobe",
-                "wCm": 4.29,
-                "hCm": 4.28,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/adobe_12.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_13",
-                "name": "creative cloud",
-                "wCm": 4,
-                "hCm": 3.99,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/creative_cloud_13.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_14",
-                "name": "canva",
-                "wCm": 3.97,
-                "hCm": 3.96,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/canva_14.webp"
-            },
-            {
-                "id": "stpl-001_copy_51336_1_15",
-                "name": "MORTY DESIGN",
-                "wCm": 4.06,
-                "hCm": 2.33,
-                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/MORTY_DESIGN_15.webp"
-            }
-
-
-
-                    
-                }
+            "id": "stpl-001_copy_51336_1",
+            "title": "منشئ المحتوي",
+            "count": 15,
+            "badge": "جديد",
+            "stickers": [
+                
+                    {
+                        "id": "stpl-001_copy_51336_1_1",
+                        "name": "adobe audition",
+                        "wCm": 3.91,
+                        "hCm": 3.92,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/adobe_audition_1.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_2",
+                        "name": "blender",
+                        "wCm": 4.01,
+                        "hCm": 4.01,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/blender_2.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_3",
+                        "name": "davinci resolve",
+                        "wCm": 3.97,
+                        "hCm": 3.96,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/davinci_resolve_3.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_4",
+                        "name": "illustrator",
+                        "wCm": 4.26,
+                        "hCm": 4.28,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/illustrator_4.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_5",
+                        "name": "after effect",
+                        "wCm": 4.26,
+                        "hCm": 4.26,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/after_effect_5.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_6",
+                        "name": "xd",
+                        "wCm": 4.06,
+                        "hCm": 4.06,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/xd_6.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_7",
+                        "name": "lightroom",
+                        "wCm": 3.99,
+                        "hCm": 4,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/lightroom_7.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_8",
+                        "name": "adobe premiere pro",
+                        "wCm": 4.11,
+                        "hCm": 4.14,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/adobe_premiere_pro_8.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_9",
+                        "name": "photoshop",
+                        "wCm": 4.11,
+                        "hCm": 4.14,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/photoshop_9.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_10",
+                        "name": "figma",
+                        "wCm": 4.06,
+                        "hCm": 4.06,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/figma_10.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_11",
+                        "name": "pinteres",
+                        "wCm": 3.77,
+                        "hCm": 3.87,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/pinteres_11.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_12",
+                        "name": "adobe",
+                        "wCm": 4.29,
+                        "hCm": 4.28,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/adobe_12.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_13",
+                        "name": "creative cloud",
+                        "wCm": 4,
+                        "hCm": 3.99,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/creative_cloud_13.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_14",
+                        "name": "canva",
+                        "wCm": 3.97,
+                        "hCm": 3.96,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/canva_14.webp"
+                    },
+                    {
+                        "id": "stpl-001_copy_51336_1_15",
+                        "name": "MORTY DESIGN",
+                        "wCm": 4.06,
+                        "hCm": 2.33,
+                        "svg": "https://res.cloudinary.com/kchjdku1/image/upload/f_auto/q_auto/MORTY_DESIGN_15.webp"
+                    }
+                
             ]
         }
     ]
-
-
-
-
-     
