@@ -612,12 +612,9 @@
                 "svg": "https://res.cloudinary.com/kchjdku1/image/upload/8_MORTY_DESIGN_16.png"
             }
         ]
-    }
-]
+    },
 
-
-            },
-                
+            
                     {
                         "id": "محاسب_copy_85320_1",
                         "title": "محاسب",
@@ -773,7 +770,10 @@
                             }
                         ]
                     }
-                ]
+            ]
+        }
+
+    ]
             
         
     
