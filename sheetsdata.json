@@ -901,5 +901,111 @@
                 "svg": "https://res.cloudinary.com/kchjdku1/image/upload/MORTY_DESIGN_19.png"
             }
         ]
+    },
+    {
+        "id": "stpl-009_copy_90037_1",
+        "title": "استيكر دراسه",
+        "count": 14,
+        "badge": "الأكثر مبيعا",
+        "stickers": [
+            {
+                "id": "stpl-009_copy_90037_1_1",
+                "name": "6 0 0 0 LYS 6 o 9 0 o 5 0 0 0 0 0",
+                "wCm": 4.33,
+                "hCm": 1.79,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/6_0_0_0_LYS_6_o_9_0_o_5_0_0_0_0_0_1.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_2",
+                "name": "مش",
+                "wCm": 4.44,
+                "hCm": 2.97,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/مش_2.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_3",
+                "name": "J 0",
+                "wCm": 4.41,
+                "hCm": 2.95,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/J_0_3.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_4",
+                "name": "07لو",
+                "wCm": 4.24,
+                "hCm": 4.04,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/07لو_4.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_5",
+                "name": "44711Bالأ",
+                "wCm": 3.25,
+                "hCm": 4.11,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/44711Bالأ_5.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_6",
+                "name": "ولا",
+                "wCm": 6.56,
+                "hCm": 4.96,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/ولا_6.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_7",
+                "name": "002عليضغوطow",
+                "wCm": 4.46,
+                "hCm": 7.21,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/002عليضغوطow_7.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_8",
+                "name": "جحل",
+                "wCm": 3.67,
+                "hCm": 4.73,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/جحل_8.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_9",
+                "name": "بلييز سفروني",
+                "wCm": 3.7,
+                "hCm": 3.86,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/بلييز_سفروني_9.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_10",
+                "name": "استيكر 10",
+                "wCm": 4.46,
+                "hCm": 5.8,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/استيكر_10_10.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_11",
+                "name": "1252 1",
+                "wCm": 3.84,
+                "hCm": 3.84,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/1252_1_11.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_12",
+                "name": "72ج",
+                "wCm": 5.25,
+                "hCm": 4.41,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/72ج_12.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_13",
+                "name": "المرء الجامعة من بالتخرج",
+                "wCm": 3.86,
+                "hCm": 5.94,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/المرء_الجامعة_من_بالتخرج_13.png"
+            },
+            {
+                "id": "stpl-009_copy_90037_1_14",
+                "name": "MORTY DESIGN",
+                "wCm": 4.06,
+                "hCm": 2.33,
+                "svg": "https://res.cloudinary.com/kchjdku1/image/upload/MORTY_DESIGN_14.png"
+            }
+        ]
     }
 ]
